@@ -5,7 +5,14 @@ import { useState, type ReactNode } from "react";
 import { Reveal } from "@/components/Reveal";
 import { ArenaSchematic, TickRule } from "@/components/tournament/motifs";
 import { CoordNote, SectionIntro, TechLabel } from "@/components/tournament/primitives";
-import { formatINR, type TournamentConfig } from "@/lib/tournament";
+import { PRIZE_TBA, PRIZE_TBA_LINE, type TournamentConfig } from "@/lib/tournament";
+import {
+  FINALE_DETAIL,
+  FINALE_NAME,
+  QUALIFYING_ROUND_INFO,
+  ROUND_NEWS,
+  ROUND_SIMULATION,
+} from "@/lib/tournamentFlow";
 
 type Faq = { question: string; answer: string; category: Category };
 
@@ -35,8 +42,9 @@ const CATEGORY_ORDER: Category[] = [
  * keep a single column inside its narrower container.
  *
  * Answers stay inside the confirmed facts: individual participation, college
- * selection from the onboarded list, the ₹1,00,000 pool and the fact that no
- * fee, date, venue or scoring system has been announced yet.
+ * selection from the onboarded list, the two-round college structure, the
+ * Grand Finale, and the fact that the prize pool, the date, the finale venue
+ * and the scoring system are not yet announced.
  */
 export function faqItems(config: TournamentConfig): Faq[] {
   return [
@@ -80,22 +88,22 @@ export function faqItems(config: TournamentConfig): Faq[] {
     {
       category: "Competition",
       question: "How does the qualifying round work?",
-      answer:
-        config.qualifying_round_info ??
-        "Detailed qualifying-round guidelines will be announced soon. The confirmed structure is that registrations are grouped by college and college-level qualifying rounds are conducted.",
+      answer: config.qualifying_round_info ?? QUALIFYING_ROUND_INFO,
+    },
+    {
+      category: "Competition",
+      question: "Do I have to clear Round 1 to enter Round 2?",
+      answer: `${ROUND_NEWS.label} is ${ROUND_NEWS.name}. ${ROUND_NEWS.advance.detail} ${ROUND_SIMULATION.label} is ${ROUND_SIMULATION.name}: ${ROUND_SIMULATION.advance.detail}`,
+    },
+    {
+      category: "Competition",
+      question: "What is the Grand Finale?",
+      answer: `${FINALE_NAME} is held at an external venue. ${FINALE_DETAIL} It is the final competitive stage of the tournament, and the specific venue, date and finalist count are announced by the organisers when confirmed.`,
     },
     {
       category: "Prizes",
       question: "What is the prize pool?",
-      answer: `₹${formatINR(config.prize_pool_total).replace("₹", "")} in total — ${formatINR(
-        config.cash_prize_pool,
-      )} in cash prizes (champion ${formatINR(config.champion_prize)}, first runner-up ${formatINR(
-        config.first_runner_up_prize,
-      )}, second runner-up ${formatINR(config.second_runner_up_prize)}, and ${
-        config.merit_prize_count
-      } merit prizes of ${formatINR(config.merit_prize_amount)} each) plus ${formatINR(
-        config.goodies_and_merchandise,
-      )} of goodies and merchandise.`,
+      answer: `${PRIZE_TBA}. ${PRIZE_TBA_LINE} The previously announced figures have been withdrawn from public display while the organisers confirm the final pool — no amount, estimate or breakdown is published until it is announced. It will appear here, in the prize pool section and in the tournament announcements.`,
     },
     {
       category: "Event information",
@@ -103,7 +111,7 @@ export function faqItems(config: TournamentConfig): Faq[] {
       answer:
         config.event_starts_at && config.venue
           ? `The tournament is scheduled for ${config.event_starts_at} at ${config.venue}.`
-          : "The date and venue have not been announced yet. They are published here and in the participant dashboard as soon as the organisers confirm them.",
+          : "The date and the finale venue have not been announced yet. They are published here and in the participant dashboard as soon as the organisers confirm them.",
     },
   ];
 }

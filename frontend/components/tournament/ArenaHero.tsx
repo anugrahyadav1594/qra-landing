@@ -1,8 +1,7 @@
 import Link from "next/link";
 
-import { AnimatedNumber } from "@/components/tournament/AnimatedNumber";
 import { ArenaCanvas } from "@/components/tournament/ArenaCanvas";
-import { formatINR, type TournamentConfig } from "@/lib/tournament";
+import { PRIZE_TBA, PRIZE_TBA_LINE, type TournamentConfig } from "@/lib/tournament";
 
 /**
  * The first viewport: an asymmetric editorial split — the arena on the
@@ -74,21 +73,15 @@ export function ArenaHero({ config }: { config: TournamentConfig }) {
 
           <div className="mt-10 flex items-end gap-5 border-l border-flare-500/40 pl-5">
             <div>
-              <AnimatedNumber
-                value={config.prize_pool_total}
-                className="block font-display text-4xl font-semibold text-bone sm:text-5xl"
-              />
-              <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.28em] text-ash">
+              <span className="mtt-figure block font-display text-4xl font-semibold leading-none text-bone sm:text-5xl">
+                {PRIZE_TBA}
+              </span>
+              <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.28em] text-ash">
                 Total prize pool
               </p>
             </div>
-            <p className="pb-1 font-mono text-[10px] uppercase leading-relaxed tracking-[0.2em] text-flare-300/70">
-              Cash prizes
-              <br />
-              {formatINR(config.cash_prize_pool)}
-              <span className="text-bone/25"> + </span>
-              <br />
-              Goodies {formatINR(config.goodies_and_merchandise)}
+            <p className="max-w-[11rem] pb-1 font-mono text-[10px] uppercase leading-relaxed tracking-[0.2em] text-flare-300/70">
+              {PRIZE_TBA_LINE}
             </p>
           </div>
         </div>
@@ -103,7 +96,7 @@ export function ArenaHero({ config }: { config: TournamentConfig }) {
               <DataChip
                 className="left-0 top-[14%] animate-[ticker-up_0.6s_ease-out_both]"
                 label="Prize pool"
-                value={formatINR(config.prize_pool_total)}
+                value={PRIZE_TBA}
               />
               <DataChip
                 className="right-0 top-[32%] animate-[ticker-up_0.6s_ease-out_0.12s_both]"
@@ -127,9 +120,9 @@ export function ArenaHero({ config }: { config: TournamentConfig }) {
       <div className="relative border-t border-white/8">
         <dl className="mx-auto grid max-w-7xl grid-cols-1 divide-y divide-white/8 sm:grid-cols-3 sm:divide-x sm:divide-y-0">
           <Stat
-            value={formatINR(config.prize_pool_total)}
+            value={PRIZE_TBA}
             label="Total prize pool"
-            note={`${formatINR(config.cash_prize_pool)} cash · ${formatINR(config.goodies_and_merchandise)} goodies`}
+            note="To be announced by the organisers"
           />
           <Stat value={config.participation_type} label="Participation" note="One entry per participant" />
           <Stat

@@ -46,9 +46,10 @@ def get_tournament_overview(
     _limit=Depends(require_public_read_limit),
 ):
     """Event configuration + real counts. No unconfirmed dates are invented:
-    unconfigured fields are returned as null."""
+    unconfigured fields are returned as null, and the withdrawn prize pool is
+    reported as zero with no tiers."""
     tournament, config = tournament_and_config
-    return config_out(session, tournament, config)
+    return config_out(session, tournament, config, public=True)
 
 
 @router.get("/colleges")

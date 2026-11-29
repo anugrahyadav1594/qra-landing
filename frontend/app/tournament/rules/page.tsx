@@ -5,7 +5,13 @@ import { Reveal } from "@/components/Reveal";
 import { Markdown } from "@/components/Markdown";
 import { SectionHeader } from "@/components/tournament/ui";
 import { apiGet } from "@/lib/api";
-import { DEFAULT_TOURNAMENT_CONFIG, TOURNAMENT_NAME, type TournamentConfig } from "@/lib/tournament";
+import { DEFAULT_TOURNAMENT_CONFIG, PRIZE_TBA, TOURNAMENT_NAME, type TournamentConfig } from "@/lib/tournament";
+import {
+  FINALE_NAME,
+  QUALIFYING_ROUND_INFO,
+  ROUND_NEWS,
+  ROUND_SIMULATION,
+} from "@/lib/tournamentFlow";
 
 export const metadata: Metadata = {
   title: "Rules & regulations",
@@ -24,8 +30,16 @@ const CONFIRMED_RULES = [
     body: "Each participant selects one college from the list onboarded by the organisers. Free-text college names are not accepted, so every entry is attributable to a verified campus.",
   },
   {
-    title: "College-level qualifying rounds",
-    body: "Registrations are grouped by college and college-level qualifying rounds are conducted. The detailed qualifying-round guidelines are published by the organisers.",
+    title: "College qualifying rounds — two rounds, in order",
+    body: `The college rounds take place at participating colleges. Each college runs two consecutive rounds: ${ROUND_NEWS.label} is ${ROUND_NEWS.name}, where students evaluate market-related news and make trading decisions on it; ${ROUND_SIMULATION.label} is ${ROUND_SIMULATION.name}, where shortlisted students compete in a simulated trading environment. Only students shortlisted from Round 1 advance to Round 2.`,
+  },
+  {
+    title: "Qualification for the Grand Finale",
+    body: `${ROUND_SIMULATION.advance.detail} ${FINALE_NAME} is the final competitive stage and takes place at an external venue, where the best qualifying traders from across Mumbai compete for the MTT title.`,
+  },
+  {
+    title: "Prize pool",
+    body: `The prize pool is ${PRIZE_TBA}. The previously announced amounts and their distribution have been withdrawn from public display and will be republished once the organisers confirm the final figures. No amount, estimate or reward is implied in the meantime.`,
   },
   {
     title: "One entry per participant",
@@ -67,7 +81,7 @@ export default async function RulesPage() {
                 tournament is run.
               </>
             }
-            description="These are the confirmed rules. Anything the organisers have not published yet — scoring, round durations, qualification quotas, dates and venue — is marked as to be announced rather than invented."
+            description="These are the confirmed rules. The competition runs in two stages: two consecutive college rounds, then the Grand Finale. Anything the organisers have not published yet — the prize pool, scoring, round durations, shortlisting quotas, dates and the finale venue — is marked as to be announced rather than invented."
           />
         </Reveal>
 
@@ -99,9 +113,14 @@ export default async function RulesPage() {
         <Reveal delay={80}>
           <div className="mt-12 grid gap-4 sm:grid-cols-2">
             <FactCard label="Eligibility" value={config.eligibility} />
-            <FactCard label="Qualifying rounds" value={config.qualifying_round_info} />
+            <FactCard
+              label="College qualifying rounds"
+              value={config.qualifying_round_info ?? QUALIFYING_ROUND_INFO}
+            />
             <FactCard label="Competition format" value={config.competition_format} />
-            <FactCard label="Venue" value={config.venue} />
+            <FactCard label="Grand Finale" value={config.final_round_info} />
+            <FactCard label="Finale venue" value={config.venue} />
+            <FactCard label="Prize pool" value={PRIZE_TBA} />
           </div>
         </Reveal>
 

@@ -15,8 +15,8 @@ import { CoordNote, Surface, TechLabel } from "@/components/tournament/primitive
 import { SITE_URL } from "@/lib/constants";
 import {
   DEFAULT_TOURNAMENT_CONFIG,
+  PRIZE_TBA,
   TOURNAMENT_NAME,
-  formatINR,
   type Announcement,
   type College,
   type Sponsor,
@@ -25,7 +25,7 @@ import {
 
 const TITLE = `${TOURNAMENT_NAME} — Mumbai's trading competition`;
 const DESCRIPTION =
-  "Quantrelic's Mumbai Trading Tournament — a competitive trading event for college students across Mumbai. Individual participation, college-level qualifying rounds, and a ₹1,00,000 prize pool.";
+  "Quantrelic's Mumbai Trading Tournament — a competitive trading event for college students across Mumbai. Individual participation, two rounds of college-level qualifiers, and a Grand Finale for the MTT title.";
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
@@ -159,7 +159,7 @@ export default async function TournamentPage() {
               traders across {config.location_context || "Mumbai"}.
             </p>
             <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2">
-              <CoordNote>{formatINR(config.prize_pool_total)} prize pool</CoordNote>
+              <CoordNote>Prize pool {PRIZE_TBA}</CoordNote>
               <CoordNote>{config.participation_type} participation</CoordNote>
               <CoordNote>{config.qualifying_format}</CoordNote>
             </div>

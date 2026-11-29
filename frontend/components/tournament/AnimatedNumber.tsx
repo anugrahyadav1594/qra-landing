@@ -1,3 +1,11 @@
+/**
+ * Count-up currency figure.
+ *
+ * Dormant while the prize pool is withheld: no public surface prints an
+ * amount, so nothing renders this component today. It is kept because it is
+ * the intended treatment for the number when a new pool is announced — the
+ * arena's TBA mark is replaced with it, not with a new implementation.
+ */
 "use client";
 
 import { useEffect, useRef } from "react";

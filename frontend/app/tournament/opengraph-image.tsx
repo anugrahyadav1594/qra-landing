@@ -109,10 +109,10 @@ export default function TournamentOpengraphImage() {
             }}
           >
             <div style={{ fontSize: 54, fontWeight: 700, color: "#FF792F" }}>
-              {"1,00,000"}
+              {"TBA"}
             </div>
             <div style={{ fontSize: 20, letterSpacing: 4, color: "#96979E" }}>
-              {"INR PRIZE POOL"}
+              {"PRIZE POOL — TO BE ANNOUNCED"}
             </div>
           </div>
 

@@ -25,7 +25,7 @@ from ..models import IdempotencyKey
 from ..utils import client_ip, ip_hash, user_agent_summary, utcnow, uuid7
 from . import config as tournament_config
 from . import notifications, storage
-from .config import iso_or_none, prize_tiers, validate_prize_config
+from .config import PRIZE_FIGURES_PUBLISHED, iso_or_none, prize_tiers, validate_prize_config
 from .models import (
     Announcement,
     AuditLog,
@@ -97,7 +97,21 @@ def registration_out(session: Session, registration: Registration) -> Registrati
     )
 
 
-def config_out(session: Session, tournament: Tournament, cfg: TournamentConfig) -> TournamentConfigOut:
+def config_out(
+    session: Session,
+    tournament: Tournament,
+    cfg: TournamentConfig,
+    *,
+    public: bool = False,
+) -> TournamentConfigOut:
+    """Serialize the configuration.
+
+    ``public=True`` withholds the prize pool while
+    :data:`~.config.PRIZE_FIGURES_PUBLISHED` is False: every prize field is
+    reported as zero and no tier is returned, so no withdrawn amount can leak
+    through the public API. Administrator responses keep the internal record.
+    """
+    withheld = public and not PRIZE_FIGURES_PUBLISHED
     college_count = (
         session.query(func.count(College.id))
         .filter(College.is_active.is_(True), College.accepts_registrations.is_(True))
@@ -127,16 +141,16 @@ def config_out(session: Session, tournament: Tournament, cfg: TournamentConfig) 
         qualifying_format=cfg.qualifying_format,
         location_context=cfg.location_context,
         currency=cfg.currency,
-        prize_pool_total=cfg.prize_pool_total,
-        cash_prize_pool=cfg.cash_prize_pool,
-        goodies_and_merchandise=cfg.goodies_and_merchandise,
-        champion_prize=cfg.champion_prize,
-        first_runner_up_prize=cfg.first_runner_up_prize,
-        second_runner_up_prize=cfg.second_runner_up_prize,
-        merit_prize_count=cfg.merit_prize_count,
-        merit_prize_amount=cfg.merit_prize_amount,
-        merit_prize_total=cfg.merit_prize_total,
-        prize_tiers=prize_tiers(cfg),
+        prize_pool_total=0 if withheld else cfg.prize_pool_total,
+        cash_prize_pool=0 if withheld else cfg.cash_prize_pool,
+        goodies_and_merchandise=0 if withheld else cfg.goodies_and_merchandise,
+        champion_prize=0 if withheld else cfg.champion_prize,
+        first_runner_up_prize=0 if withheld else cfg.first_runner_up_prize,
+        second_runner_up_prize=0 if withheld else cfg.second_runner_up_prize,
+        merit_prize_count=0 if withheld else cfg.merit_prize_count,
+        merit_prize_amount=0 if withheld else cfg.merit_prize_amount,
+        merit_prize_total=0 if withheld else cfg.merit_prize_total,
+        prize_tiers=[] if withheld else prize_tiers(cfg),
         event_starts_at=iso_or_none(cfg.event_starts_at),
         registration_opens_at=iso_or_none(cfg.registration_opens_at),
         registration_closes_at=iso_or_none(cfg.registration_closes_at),

@@ -348,7 +348,8 @@ export function RegistrationWizard({
             <div>
               <h2 className="font-display text-xl font-semibold text-bone">Your college</h2>
               <p className="mt-2 text-sm leading-relaxed text-ash">
-                You represent your institution in the college-level qualifying rounds, so your
+                You represent your institution in the college qualifying rounds — news-based
+                trading first, then simulation-based trading for shortlisted students — so your
                 college must come from the onboarded list. If yours is missing, the organisers need
                 to onboard it before you can register.
               </p>

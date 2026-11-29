@@ -213,10 +213,11 @@ curl -s -X POST http://localhost:8000/api/v1/waitlist \
 ## 6. Mumbai Trading Tournament (MTT)
 
 MTT is a trading competition for college students across Mumbai. Participants
-**register individually** and **represent an onboarded college**; college-level
-qualifying rounds are conducted before the final competition. The tournament
-lives inside this repository as a self-contained module — the corporate site,
-its pages and its API are untouched.
+**register individually** and **represent an onboarded college**, then compete
+in **two consecutive college rounds** — news-based trading, then
+simulation-based trading — before **the Grand Finale** at an external venue.
+The tournament lives inside this repository as a self-contained module — the
+corporate site, its pages and its API are untouched.
 
 ### 6.1 Routes
 
@@ -239,20 +240,32 @@ Confirmed by the organisers (seeded into `tournament_configs`):
 |---|---|
 | Event name | Quantrelic's Mumbai Trading Tournament (MTT) |
 | Organiser | Quant Relic Analytics Private Limited |
-| Prize pool | **₹1,00,000** (₹60,000 cash + ₹40,000 goodies & merchandise) |
-| Champion / 1st runner-up / 2nd runner-up | ₹25,000 / ₹15,000 / ₹10,000 |
-| Merit prizes | 10 × ₹1,000 = ₹10,000 |
+| Prize pool | **TBA** — withheld pending the organisers' announcement |
 | Participation | Individual |
-| Qualifiers | College-level qualifying rounds |
+| Structure | Two stages: college qualifying rounds, then the Grand Finale |
+| Round 1 (per college) | News-based trading — only shortlisted students advance |
+| Round 2 (per college) | Simulation-based trading — shortlisted students qualify for the finale |
+| Grand Finale | *The Mumbai Trading Championship* at an external venue |
 | Location context | Mumbai |
 
-The prize pool is **validated on every save**: merit count × merit amount must
-equal the merit total, the cash prizes must sum to the cash pool, and cash +
-goodies must equal the declared total. A mismatch is rejected with
-`prize_pool_mismatch`.
+**Prize disclosure.** The previously announced pool and its full distribution
+have been withdrawn from public display. Nothing numeric is published anywhere:
+the arena renders one oversized **TBA** with the single supporting line "The
+stakes will be revealed soon." (`PRIZE_TBA` / `PRIZE_TBA_LINE` in
+`frontend/lib/tournament.ts`), the podium keeps its three places with every
+value slot reading TBA, and the allocation bar, merit breakdown and
+reconciliation line are deleted rather than hidden. On the backend the seeded
+prize fields are `0` (zero means "not announced", never "worth nothing"), no
+tier is enumerated, and `PRIZE_FIGURES_PUBLISHED = False` makes
+`GET /api/v1/tournament` report every prize field as `0` with
+`prize_tiers: []` even if an administrator still holds figures internally. The
+admin-only config endpoint keeps the internal record, and the reconciliation
+guard is unchanged: merit count × merit amount must equal the merit total, the
+cash prizes must sum to the cash pool, and cash + goodies must equal the
+declared total.
 
-**Nothing unconfirmed is invented.** Dates, venue, eligibility, qualification
-criteria, quotas, round structure and participant counts stay `null` until an
+**Nothing unconfirmed is invented.** Dates, the finale venue, eligibility,
+scoring, shortlisting quotas and participant counts stay `null` until an
 administrator fills them in; the UI renders an explicit "To be announced"
 state, and the countdown does not appear at all until a real event date is set.
 
@@ -303,8 +316,8 @@ motifs in `components/tournament/motifs.tsx`; the CSS layer is the
 
 | # | Section | Composition |
 |---|---|---|
-| 01 | How the tournament works | **Tournament Journey** — a continuous rail through the seven stages, each with an index, a node marker, a stage glyph and a confirmed / to-be-announced status; a progression meter shows how much of the structure is locked. Vertical on mobile, three-column rows from `lg`. |
-| 02 | Prize pool | **Championship Prize Experience** — the oversized ₹1,00,000 total on a technical prize plate, a derived 60/40 allocation bar, a three-place podium with an illuminated baseline, ten merit markers and a separate goodies allocation panel with a reconciliation line. |
+| 01 | How the tournament works | **Two-stage progression** — a glanceable path strip (college participation → Round 1 → shortlisting → Round 2 → college qualifiers → Grand Finale → MTT Champion), then Stage 01 as a continuous rail carrying both rounds with an explicit dashed shortlisting gate between them, a stage transition, and Stage 02 as the largest surface on the page. Round 1 reads cool and analytical, Round 2 warm and performance-driven; the finale carries the orange lighting, the champion emblem and the title block. Single column throughout, so mobile and desktop share the same reading order. |
+| 02 | Prize pool | **Withheld Championship Arena** — one oversized TBA on the technical prize plate with the supporting line, three disclosure states, a three-place podium whose value slots all read "prize TBA", an "every figure is under seal" panel and a disclosure strip. No amount, split, merit count or reconciliation is rendered. |
 | 03 | Participating colleges | **Campus Network** — a lattice of connected nodes around the arena. The empty state is the designed network with open slots; onboarded colleges take over the same lattice and are marked with node indices. |
 | 04 | Sponsors & partners | **Partner Exhibition Wall** — hanging wires, spotlit frames and plinths, with fixed logo frame heights per tier, grayscale-until-hover marks and empty frames when no partnership is confirmed. |
 | 05 | Event details | **Tournament Briefing Board** — a status panel (registration state, participation, qualifiers, location, pool) beside an indexed eight-row information sheet; the countdown only exists once a real date is configured, otherwise a designed "date not set" state is shown. |
@@ -313,7 +326,7 @@ motifs in `components/tournament/motifs.tsx`; the CSS layer is the
 Detailing rules: index numbers and section identifiers, registration marks
 and corner brackets, measurement rules and tick strips, tiny uppercase
 labels, coordinate-style annotations and per-section microcopy. Orange is
-reserved for the prize figure, live status, active states and the podium —
+reserved for the TBA mark, live status, active states and the podium —
 everything else is graphite, hairline and type.
 
 **Accessibility note:** the muted annotation colour is `#82838A` rather than
@@ -338,12 +351,14 @@ intended pattern — indexed vertical links, Escape to close, scroll lock,
 `aria-expanded` / `aria-controls`, focus moved into the panel.
 
 **Championship Prize Arena** (`components/tournament/PrizePool.tsx`) — four
-layers: technical environment (grid, radial measurement rings, coordinate
-marks, platform baseline), editorial intro with the total allocation display
-(₹1,00,000 counted up with thousand-snapping, precision corner brackets,
-measurement rule, 60/40 allocation bar), the cash podium (champion elevated
-and illuminated, runner-ups lower, baseline drawn centre-outward, one light
-sweep), and the merit / merchandise panels with a reconciliation line.
+layers: technical environment (fallback atmosphere, radial measurement rings,
+coordinate marks, platform baseline), editorial intro with the withheld total
+display (corner brackets, laurel crest, measurement rule, the oversized TBA and
+its one supporting line), the podium (champion elevated and illuminated,
+runner-ups lower, baseline drawn centre-outward, one light sweep) with every
+value slot reading "prize TBA", the "every figure is under seal" panel, and a
+prize-disclosure strip. The allocation bar, merit markers and reconciliation
+line were deleted along with the amounts they described.
 
 **Background artwork (replaceable, portrait).** The prize section is a
 five-layer environment: dark fallback → **portrait artwork stack** → dark
@@ -370,8 +385,8 @@ seam handling and the WebP/AVIF recommendation are in
 `frontend/public/images/README.md`.
 
 Motion is **GSAP 3 + ScrollTrigger** (`lib/gsap.ts`, dynamically imported,
-registered once): five independent once-only timelines (prize display, podium,
-merit, merchandise, reconciliation), each created inside a
+registered once): four independent once-only timelines (withheld total,
+podium, disclosure panel, disclosure strip), each created inside a
 `gsap.context()` and reverted on unmount. Everything is transform/opacity
 only, the number is written straight to the DOM (no per-frame React state),
 `will-change` is cleared after each timeline, and `prefers-reduced-motion`
@@ -379,8 +394,8 @@ bypasses GSAP entirely so the section renders in its final state. The
 section is never pinned and never scroll-speed dependent.
 
 **Accessibility note:** the same `#82838A` muted token is used for
-annotations (see above). All prize values are present in the server-rendered
-HTML — if GSAP never loads, nothing is hidden.
+annotations (see above). The TBA mark and both supporting lines are present in
+the server-rendered HTML — if GSAP never loads, nothing is hidden.
 
 ### 6.6 Registration journey
 

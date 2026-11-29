@@ -19,8 +19,8 @@ import {
 import { ACADEMIC_YEAR_OPTIONS } from "@/lib/schemas";
 import { fetchAnnouncements, fetchColleges, fetchMyRegistration, updateMyRegistration } from "@/lib/tournamentApi";
 import {
+  PRIZE_TBA,
   formatDateTime,
-  formatINR,
   type Announcement,
   type College,
   type Registration,
@@ -124,8 +124,13 @@ export function ParticipantDashboard({ config }: { config: TournamentConfig }) {
       done: ["approved", "rejected", "waitlisted"].includes(record.status),
     },
     {
-      label: "College-level qualifying rounds",
+      label: "College qualifying rounds",
       value: config.qualifying_round_info ?? "Guidelines to be announced",
+      done: false,
+    },
+    {
+      label: "Grand Finale",
+      value: config.final_round_info ?? "Details to be announced",
       done: false,
     },
     { label: "Event date", value: formatDateTime(config.event_starts_at), done: false },
@@ -177,7 +182,9 @@ export function ParticipantDashboard({ config }: { config: TournamentConfig }) {
           <Cell label="Email">{record.email}</Cell>
           <Cell label="Last updated">{formatDateTime(record.updated_at) ?? "—"}</Cell>
           <Cell label="Prize pool">
-            <span className="text-flare-300">{formatINR(config.prize_pool_total)}</span>
+            <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-flare-300">
+              {PRIZE_TBA}
+            </span>
           </Cell>
         </dl>
 

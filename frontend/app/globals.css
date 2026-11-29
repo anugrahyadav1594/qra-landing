@@ -1412,34 +1412,11 @@ body {
   stroke-dashoffset: 0;
 }
 
+/* The withheld-pool mark. It carries the position the figure used to hold, so
+   the TBA reads as a deliberate state rather than a missing value. */
 .mtt-prize-amount {
   line-height: 0.82;
-  letter-spacing: -0.04em;
-}
-
-.mtt-alloc-track {
-  position: relative;
-  overflow: hidden;
-  background: rgba(255, 255, 255, 0.05);
-  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-}
-
-/* Fine diagonal hatching over the allocation segments */
-.mtt-alloc-hatch {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0.55;
-  background-image: repeating-linear-gradient(
-    135deg,
-    rgba(8, 9, 11, 0.35) 0 1px,
-    transparent 1px 7px
-  );
-}
-
-.mtt-alloc-seg {
-  position: relative;
-  transform-origin: left center;
+  letter-spacing: 0.02em;
 }
 
 /* ── Championship podium ────────────────────────────────────────────── */
@@ -1489,46 +1466,6 @@ body {
 
 .mtt-podium-block[data-rank="1"] .mtt-podium-plate {
   color: rgba(255, 193, 140, 0.9);
-}
-
-/* ── Merit markers ──────────────────────────────────────────────────── */
-.mtt-merit-marker {
-  position: relative;
-  display: flex;
-  align-items: flex-end;
-  justify-content: center;
-  overflow: hidden;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #2c2f37 0%, #1b1e24 55%, #101317 100%);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 151, 78, 0.55),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.07),
-    0 10px 22px -16px rgba(0, 0, 0, 0.9);
-  transform-origin: bottom center;
-}
-
-.mtt-merit-marker::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    100deg,
-    rgba(255, 151, 78, 0.16) 0%,
-    transparent 34%,
-    transparent 66%,
-    rgba(255, 121, 47, 0.1) 100%
-  );
-}
-
-.mtt-merit-index {
-  position: relative;
-  font-family: var(--font-mono, ui-monospace, monospace);
-  font-size: 9px;
-  line-height: 1;
-  letter-spacing: 0.04em;
-  color: rgba(245, 240, 234, 0.72);
-  padding-bottom: 5px;
 }
 
 /* ── Reconciliation ─────────────────────────────────────────────────── */

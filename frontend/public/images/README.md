@@ -61,7 +61,7 @@ for that segment, and set its real `width` / `height`. That is all.
 | | |
 |---|---|
 | Aspect ratio | **3:4 portrait** (e.g. 1200 × 1600; 1800 × 2400 for retina) |
-| Safe zones | Keep the centre comparatively dark — the ₹1,00,000 panel, the podium and both lower panels sit over the middle of the image |
+| Safe zones | Keep the centre comparatively dark — the TBA panel, the podium and the disclosure panel sit over the middle of the image |
 | Colour | Dark sky, orange lighting, cool waterfront |
 
 Keep the declared `width` / `height` in `lib/prizeArtwork.ts` in step with

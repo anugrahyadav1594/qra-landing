@@ -785,15 +785,16 @@ function ConfigTab({
 }) {
   const { push } = useToast();
   const [form, setForm] = useState(() => ({
-    prize_pool_total: config?.prize_pool_total ?? 100000,
-    cash_prize_pool: config?.cash_prize_pool ?? 60000,
-    goodies_and_merchandise: config?.goodies_and_merchandise ?? 40000,
-    champion_prize: config?.champion_prize ?? 25000,
-    first_runner_up_prize: config?.first_runner_up_prize ?? 15000,
-    second_runner_up_prize: config?.second_runner_up_prize ?? 10000,
-    merit_prize_count: config?.merit_prize_count ?? 10,
-    merit_prize_amount: config?.merit_prize_amount ?? 1000,
-    merit_prize_total: config?.merit_prize_total ?? 10000,
+    // Withheld by default: zero means "not announced", never "worth nothing".
+    prize_pool_total: config?.prize_pool_total ?? 0,
+    cash_prize_pool: config?.cash_prize_pool ?? 0,
+    goodies_and_merchandise: config?.goodies_and_merchandise ?? 0,
+    champion_prize: config?.champion_prize ?? 0,
+    first_runner_up_prize: config?.first_runner_up_prize ?? 0,
+    second_runner_up_prize: config?.second_runner_up_prize ?? 0,
+    merit_prize_count: config?.merit_prize_count ?? 0,
+    merit_prize_amount: config?.merit_prize_amount ?? 0,
+    merit_prize_total: config?.merit_prize_total ?? 0,
     event_starts_at: config?.event_starts_at ?? "",
     registration_closes_at: config?.registration_closes_at ?? "",
     venue: config?.venue ?? "",
@@ -871,6 +872,11 @@ function ConfigTab({
         <p className="mt-1 text-xs text-ash">
           The pool must reconcile: cash prizes + goodies = total, and merit count × merit amount =
           merit total.
+        </p>
+        <p className="mt-2 rounded-md border border-flare-500/20 bg-flare-500/[0.06] px-3 py-2 text-xs leading-relaxed text-flare-200/90">
+          Internal record only. The public site shows the pool as TBA and the public API reports
+          these figures as zero until a new pool is published — publishing is a release change,
+          not a value entered here.
         </p>
 
         <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

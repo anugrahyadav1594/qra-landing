@@ -139,10 +139,16 @@ export function RegistrationSuccess({
                     : "Entries are reviewed against the published rules; your dashboard status changes the moment a decision is made.",
               },
               {
-                title: "College-level qualifying rounds",
+                title: "College qualifying rounds",
                 detail:
                   config.qualifying_round_info ??
-                  "Detailed qualifying-round guidelines will be announced soon.",
+                  "Two consecutive rounds at your college: news-based trading, then simulation-based trading. Only students shortlisted in Round 1 advance.",
+              },
+              {
+                title: "The Grand Finale",
+                detail:
+                  config.final_round_info ??
+                  "College qualifiers advance to the Grand Finale at an external venue, where the best traders from across Mumbai compete for the MTT title.",
               },
               {
                 title: "Announcements",

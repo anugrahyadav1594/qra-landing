@@ -7,8 +7,15 @@ below seed that row on first boot and are used as the documented defaults;
 they are never re-applied over an administrator's edits.
 
 Confirmed facts (organiser-supplied) are seeded. Unconfirmed facts — dates,
-venue, eligibility, qualification criteria, quotas, round structure — stay
-NULL and are rendered by the UI as "to be announced".
+venue, eligibility, scoring, quotas — stay NULL and are rendered by the UI as
+"to be announced".
+
+Prize disclosure: the announced prize pool has been withdrawn. The seeded
+prize fields are therefore zero (zero means "not announced", never "worth
+nothing"), no tier is enumerated, and while ``PRIZE_FIGURES_PUBLISHED`` is
+False the public API reports the prize fields as zero even if an
+administrator still holds figures internally. The site renders the pool as
+"TBA" in the same state.
 """
 
 from __future__ import annotations
@@ -32,15 +39,25 @@ QUALIFYING_FORMAT = "College-level qualifying rounds"
 LOCATION_CONTEXT = "Mumbai"
 
 CURRENCY = "INR"
-PRIZE_POOL_TOTAL = 100_000
-CASH_PRIZE_POOL = 60_000
-CHAMPION_PRIZE = 25_000
-FIRST_RUNNER_UP_PRIZE = 15_000
-SECOND_RUNNER_UP_PRIZE = 10_000
-MERIT_PRIZE_COUNT = 10
-MERIT_PRIZE_AMOUNT = 1_000
-MERIT_PRIZE_TOTAL = MERIT_PRIZE_COUNT * MERIT_PRIZE_AMOUNT  # 10,000
-GOODIES_AND_MERCHANDISE = 40_000
+
+# ── Prize disclosure ─────────────────────────────────────────────────────
+
+#: While False the public API reports every prize field as zero and returns no
+#: tiers: the pool is withdrawn pending a new announcement. Administrator
+#: endpoints (`/api/v1/admin/tournament/config`) keep the internal record, so
+#: publishing a new pool is a data change plus this flag.
+PRIZE_FIGURES_PUBLISHED = False
+
+# Withheld: zero means "not announced", never "worth nothing".
+PRIZE_POOL_TOTAL = 0
+CASH_PRIZE_POOL = 0
+CHAMPION_PRIZE = 0
+FIRST_RUNNER_UP_PRIZE = 0
+SECOND_RUNNER_UP_PRIZE = 0
+MERIT_PRIZE_COUNT = 0
+MERIT_PRIZE_AMOUNT = 0
+MERIT_PRIZE_TOTAL = MERIT_PRIZE_COUNT * MERIT_PRIZE_AMOUNT
+GOODIES_AND_MERCHANDISE = 0
 
 STATUS_LABEL = "MUMBAI'S TRADING COMPETITION"
 HERO_HEADLINE = "THE MARKET IS YOUR ARENA."
@@ -49,50 +66,30 @@ HERO_SUBHEAD = (
     "minds across Mumbai."
 )
 
-QUALIFYING_PLACEHOLDER = "Detailed qualifying-round guidelines will be announced soon."
+#: No prize tier is announced, so nothing is enumerated. The admin console can
+#: still store tiers once a pool is confirmed.
+DEFAULT_PRIZE_TIERS: list[dict[str, Any]] = []
 
-DEFAULT_PRIZE_TIERS: list[dict[str, Any]] = [
-    {
-        "key": "champion",
-        "label": "Champion",
-        "amount": CHAMPION_PRIZE,
-        "count": 1,
-        "kind": "cash",
-        "note": "Highest honour of the tournament",
-    },
-    {
-        "key": "first_runner_up",
-        "label": "First Runner-up",
-        "amount": FIRST_RUNNER_UP_PRIZE,
-        "count": 1,
-        "kind": "cash",
-        "note": None,
-    },
-    {
-        "key": "second_runner_up",
-        "label": "Second Runner-up",
-        "amount": SECOND_RUNNER_UP_PRIZE,
-        "count": 1,
-        "kind": "cash",
-        "note": None,
-    },
-    {
-        "key": "merit",
-        "label": "Merit Prizes",
-        "amount": MERIT_PRIZE_AMOUNT,
-        "count": MERIT_PRIZE_COUNT,
-        "kind": "cash",
-        "note": f"{MERIT_PRIZE_COUNT} winners × ₹{MERIT_PRIZE_AMOUNT:,}",
-    },
-    {
-        "key": "goodies",
-        "label": "Goodies & Merchandise",
-        "amount": GOODIES_AND_MERCHANDISE,
-        "count": 1,
-        "kind": "goodies",
-        "note": "Participant rewards, kits and merchandise",
-    },
-]
+# ── Confirmed competition structure ──────────────────────────────────────
+#
+# Two stages, and two consecutive rounds inside the college stage. Mirrors
+# ``frontend/lib/tournamentFlow.ts``; both are organiser-confirmed copy. No
+# date, named venue, quota or finalist count appears here.
+
+COMPETITION_FORMAT = (
+    "Two stages — college qualifying rounds (two rounds per college), then "
+    "the Grand Finale."
+)
+QUALIFYING_ROUND_INFO = (
+    "Two consecutive rounds at the participating college: Round 1 is a "
+    "news-based trading challenge, Round 2 is a simulation-based trading "
+    "challenge. Only students shortlisted in Round 1 advance to Round 2."
+)
+FINAL_ROUND_INFO = (
+    "The Mumbai Trading Championship — Grand Finale is held at an external "
+    "venue, where college qualifiers from across Mumbai compete for the MTT "
+    "title."
+)
 
 SPONSOR_CATEGORY_LABELS = {
     "title_sponsor": "Title Sponsor",
@@ -159,15 +156,16 @@ def default_config_values() -> dict[str, Any]:
         "merit_prize_count": MERIT_PRIZE_COUNT,
         "merit_prize_amount": MERIT_PRIZE_AMOUNT,
         "merit_prize_total": MERIT_PRIZE_TOTAL,
-        # Deliberately NULL: dates, venue, eligibility, qualification rules.
+        # The two-stage structure is confirmed. Deliberately NULL: dates,
+        # venue, eligibility, scoring and shortlisting quotas.
         "event_starts_at": None,
         "registration_opens_at": None,
         "registration_closes_at": None,
         "venue": None,
         "eligibility": None,
-        "competition_format": None,
-        "qualifying_round_info": QUALIFYING_PLACEHOLDER,
-        "final_round_info": None,
+        "competition_format": COMPETITION_FORMAT,
+        "qualifying_round_info": QUALIFYING_ROUND_INFO,
+        "final_round_info": FINAL_ROUND_INFO,
         "description": None,
         "rules_md": None,
         "contact_email": None,
@@ -214,7 +212,27 @@ def ensure_tournament(session: Session) -> tuple[Tournament, TournamentConfig]:
         config.prize_tiers_json = json.dumps(DEFAULT_PRIZE_TIERS)
         session.flush()
 
+    _adopt_confirmed_structure(config)
+    session.flush()
+
     return tournament, config
+
+
+def _adopt_confirmed_structure(config: TournamentConfig) -> None:
+    """Upgrade rows seeded before the two-stage structure was confirmed.
+
+    Only fields that are still NULL — or still hold the retired
+    "guidelines will be announced soon" placeholder — are filled, so an
+    administrator's own wording always wins and repeated boots are no-ops.
+    """
+    if not config.competition_format:
+        config.competition_format = COMPETITION_FORMAT
+    if not config.qualifying_round_info or config.qualifying_round_info.strip().lower().startswith(
+        "detailed qualifying-round guidelines"
+    ):
+        config.qualifying_round_info = QUALIFYING_ROUND_INFO
+    if not config.final_round_info:
+        config.final_round_info = FINAL_ROUND_INFO
 
 
 def iso_or_none(value) -> str | None:
@@ -222,13 +240,14 @@ def iso_or_none(value) -> str | None:
 
 
 def prize_tiers(config: TournamentConfig) -> list[dict[str, Any]]:
+    """Announced tiers only. Withheld state returns an empty list."""
     import json
 
     if not config.prize_tiers_json:
         return DEFAULT_PRIZE_TIERS
     try:
         tiers = json.loads(config.prize_tiers_json)
-        if isinstance(tiers, list) and tiers:
+        if isinstance(tiers, list):
             return tiers
     except (ValueError, TypeError):
         pass

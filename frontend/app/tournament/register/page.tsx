@@ -11,6 +11,7 @@ import {
   type College,
   type TournamentConfig,
 } from "@/lib/tournament";
+import { ROUND_NEWS, ROUND_SIMULATION } from "@/lib/tournamentFlow";
 
 export const metadata: Metadata = {
   title: "Register",
@@ -50,6 +51,11 @@ export default async function RegisterPage() {
           <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-ash">
             Four steps: verify your email, tell us who you are, select your onboarded college, and
             review your entry. You compete individually, representing your institution.
+          </p>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-muted">
+            After registration: {ROUND_NEWS.label} — {ROUND_NEWS.name} at your college, then{" "}
+            {ROUND_SIMULATION.label} — {ROUND_SIMULATION.name} for students shortlisted from Round 1,
+            then the Grand Finale at an external venue for college qualifiers.
           </p>
         </div>
 

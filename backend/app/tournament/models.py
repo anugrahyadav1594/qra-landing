@@ -110,16 +110,16 @@ class TournamentConfig(Base):
     location_context: Mapped[str] = mapped_column(String(120), default="Mumbai")
     currency: Mapped[str] = mapped_column(String(8), default="INR")
 
-    # ── Prize pool (₹1,00,000 as confirmed by the organisers) ─────────────
-    prize_pool_total: Mapped[int] = mapped_column(Integer, default=100_000)
-    cash_prize_pool: Mapped[int] = mapped_column(Integer, default=60_000)
-    goodies_and_merchandise: Mapped[int] = mapped_column(Integer, default=40_000)
-    champion_prize: Mapped[int] = mapped_column(Integer, default=25_000)
-    first_runner_up_prize: Mapped[int] = mapped_column(Integer, default=15_000)
-    second_runner_up_prize: Mapped[int] = mapped_column(Integer, default=10_000)
-    merit_prize_count: Mapped[int] = mapped_column(Integer, default=10)
-    merit_prize_amount: Mapped[int] = mapped_column(Integer, default=1_000)
-    merit_prize_total: Mapped[int] = mapped_column(Integer, default=10_000)
+    # ── Prize pool (withheld — zero means "not announced") ────────────────
+    prize_pool_total: Mapped[int] = mapped_column(Integer, default=0)
+    cash_prize_pool: Mapped[int] = mapped_column(Integer, default=0)
+    goodies_and_merchandise: Mapped[int] = mapped_column(Integer, default=0)
+    champion_prize: Mapped[int] = mapped_column(Integer, default=0)
+    first_runner_up_prize: Mapped[int] = mapped_column(Integer, default=0)
+    second_runner_up_prize: Mapped[int] = mapped_column(Integer, default=0)
+    merit_prize_count: Mapped[int] = mapped_column(Integer, default=0)
+    merit_prize_amount: Mapped[int] = mapped_column(Integer, default=0)
+    merit_prize_total: Mapped[int] = mapped_column(Integer, default=0)
     prize_tiers_json: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     # ── Event facts (all optional until confirmed) ────────────────────────

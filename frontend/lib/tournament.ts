@@ -6,7 +6,19 @@
  *
  * Nothing about dates, venues, eligibility or qualification criteria is
  * invented: those fields stay null until an administrator fills them in.
+ *
+ * Prize disclosure: the announced pool has been withdrawn from public
+ * display while the final figures are confirmed. `PRIZE_TBA` is the single
+ * placeholder every surface uses in place of a figure, and the seeded prize
+ * values are zero — nothing in this file may carry an amount, an estimate or
+ * a breakdown until a new pool is announced.
  */
+
+import {
+  COMPETITION_FORMAT,
+  FINAL_ROUND_INFO,
+  QUALIFYING_ROUND_INFO,
+} from "@/lib/tournamentFlow";
 
 export const TOURNAMENT_NAME = "Quantrelic's Mumbai Trading Tournament";
 export const TOURNAMENT_SHORT_NAME = "MTT";
@@ -209,14 +221,27 @@ export type ParticipantProfile = {
   created_at: string | null;
 };
 
-/** Prize configuration exactly as confirmed by the organisers (₹1,00,000). */
-export const DEFAULT_PRIZE_TIERS: PrizeTier[] = [
-  { key: "champion", label: "Champion", amount: 25000, count: 1, kind: "cash", note: "Highest honour of the tournament" },
-  { key: "first_runner_up", label: "First Runner-up", amount: 15000, count: 1, kind: "cash", note: null },
-  { key: "second_runner_up", label: "Second Runner-up", amount: 10000, count: 1, kind: "cash", note: null },
-  { key: "merit", label: "Merit Prizes", amount: 1000, count: 10, kind: "cash", note: "10 winners × ₹1,000" },
-  { key: "goodies", label: "Goodies & Merchandise", amount: 40000, count: 1, kind: "goodies", note: "Participant rewards, kits and merchandise" },
-];
+/* ── Prize disclosure ─────────────────────────────────────────────────── */
+
+/**
+ * The prize pool is withheld until the organisers publish the final figures.
+ *
+ * Public surfaces never print an amount while this holds: the arena shows a
+ * single oversized TBA, and every supporting figure elsewhere on the site is
+ * replaced by the same token. The backend mirrors this by reporting the prize
+ * fields as zero on the public API (see `PRIZE_FIGURES_PUBLISHED` there).
+ */
+export const PRIZE_TBA = "TBA";
+
+/** The one supporting line the brief allows next to the withheld pool. */
+export const PRIZE_TBA_LINE = "The stakes will be revealed soon.";
+
+/**
+ * No prize tier is announced, so the tier list is empty. The admin console
+ * keeps the full numeric record internally; this constant is the public
+ * fallback and therefore carries no amounts.
+ */
+export const DEFAULT_PRIZE_TIERS: PrizeTier[] = [];
 
 export const DEFAULT_TOURNAMENT_CONFIG: TournamentConfig = {
   slug: TOURNAMENT_SLUG,
@@ -232,25 +257,26 @@ export const DEFAULT_TOURNAMENT_CONFIG: TournamentConfig = {
   qualifying_format: "College-level qualifying rounds",
   location_context: "Mumbai",
   currency: CURRENCY,
-  prize_pool_total: 100000,
-  cash_prize_pool: 60000,
-  goodies_and_merchandise: 40000,
-  champion_prize: 25000,
-  first_runner_up_prize: 15000,
-  second_runner_up_prize: 10000,
-  merit_prize_count: 10,
-  merit_prize_amount: 1000,
-  merit_prize_total: 10000,
+  // Withheld: zero means "not announced", never "worth nothing".
+  prize_pool_total: 0,
+  cash_prize_pool: 0,
+  goodies_and_merchandise: 0,
+  champion_prize: 0,
+  first_runner_up_prize: 0,
+  second_runner_up_prize: 0,
+  merit_prize_count: 0,
+  merit_prize_amount: 0,
+  merit_prize_total: 0,
   prize_tiers: DEFAULT_PRIZE_TIERS,
   event_starts_at: null,
   registration_opens_at: null,
   registration_closes_at: null,
   venue: null,
   eligibility: null,
-  competition_format: null,
-  qualifying_round_info:
-    "Detailed qualifying-round guidelines will be announced soon.",
-  final_round_info: null,
+  // The competition structure is confirmed: two college rounds, then the finale.
+  competition_format: COMPETITION_FORMAT,
+  qualifying_round_info: QUALIFYING_ROUND_INFO,
+  final_round_info: FINAL_ROUND_INFO,
   description: null,
   rules_md: null,
   registrations_open: true,
@@ -260,7 +286,7 @@ export const DEFAULT_TOURNAMENT_CONFIG: TournamentConfig = {
   updated_at: null,
 };
 
-/** ₹1,00,000 — Indian digit grouping, no locale dependency (SSR-stable). */
+/** Indian digit grouping (₹1,00,000 style), no locale dependency (SSR-stable). */
 export function formatINR(amount: number | null | undefined): string {
   if (amount === null || amount === undefined || Number.isNaN(amount)) return "—";
   const negative = amount < 0;

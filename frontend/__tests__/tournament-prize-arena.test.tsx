@@ -116,31 +116,22 @@ describe("Prize arena — portrait artwork", () => {
   });
 });
 
-describe("Prize arena — allocation accuracy", () => {
-  it("renders the exact split and every statutory amount", () => {
-    const config = DEFAULT_TOURNAMENT_CONFIG;
-    const { container } = render(<PrizePool config={config} />);
-    const text = container.textContent ?? "";
-
-    expect(text).toContain("₹1,00,000");
-    expect(text).toContain("₹60,000");
-    expect(text).toContain("₹40,000");
-    expect(text).toContain("₹25,000");
-    expect(text).toContain("₹15,000");
-    expect(text).toContain("₹10,000");
-    expect(text).toContain(`${config.merit_prize_count} winners × ₹1,000`);
-
-    // Exact reconciliation line, with the total in the same statement.
-    expect(text).toContain("₹60,000 cash + ₹40,000 goodies = ");
-    expect(text).toContain("Verified");
+describe("Prize arena — withheld pool", () => {
+  it("carries the TBA mark and the brief's supporting line", () => {
+    const { container } = render(<PrizePool config={DEFAULT_TOURNAMENT_CONFIG} />);
+    const mark = container.querySelector('[data-prize="number"]');
+    expect(mark?.textContent).toContain("TBA");
+    expect(container.textContent).toContain("The stakes will be revealed soon.");
   });
 
-  it("derives the allocation bar from the configured figures", () => {
+  it("publishes no prize figure, split or breakdown", () => {
     const { container } = render(<PrizePool config={DEFAULT_TOURNAMENT_CONFIG} />);
-    const cash = container.querySelector<HTMLElement>('[data-prize-bar="cash"]');
-    const goodies = container.querySelector<HTMLElement>('[data-prize-bar="goodies"]');
-    expect(cash?.style.width).toBe("60%");
-    expect(goodies?.style.width).toBe("40%");
+    const text = container.textContent ?? "";
+    expect(text).not.toContain("₹");
+    expect(text).not.toMatch(/\b(60|40)\s*%/);
+    expect(text).not.toMatch(/winners?\s*×/);
+    expect(container.querySelector("[data-prize-bar]")).toBeNull();
+    expect(container.querySelector("[data-merit-marker]")).toBeNull();
   });
 
   it("gives the champion the tallest plinth and the centre place", () => {
@@ -152,11 +143,10 @@ describe("Prize arena — allocation accuracy", () => {
     expect(container.querySelector('[data-podium-card="1"]')?.className).toContain("sm:order-2");
   });
 
-  it("labels all ten merit markers and never ranks them", () => {
+  it("explains the withholding and lists the withheld states", () => {
     const { container } = render(<PrizePool config={DEFAULT_TOURNAMENT_CONFIG} />);
-    const markers = container.querySelectorAll("[data-merit-marker]");
-    expect(markers).toHaveLength(10);
-    const labels = Array.from(markers).map((marker) => marker.textContent?.trim());
-    expect(labels).toEqual(["01", "02", "03", "04", "05", "06", "07", "08", "09", "10"]);
+    expect(container.textContent).toContain("Every figure is under seal.");
+    expect(container.querySelectorAll("[data-disclosure-state]")).toHaveLength(3);
+    expect(container.querySelectorAll("[data-seal-row]")).toHaveLength(3);
   });
 });

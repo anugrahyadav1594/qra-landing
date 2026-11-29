@@ -68,17 +68,17 @@ describe("Prize pool motion", () => {
       expect(champion?.style.opacity).not.toBe("");
     });
 
-    // Merit markers are targeted individually by the staggered timeline
-    // (GSAP writes a transform; the marker's own opacity is static styling).
+    // The disclosure states are targeted individually by the staggered
+    // timeline (GSAP writes a transform; their opacity is static styling).
     await waitFor(() => {
-      const marker = container.querySelector<HTMLElement>("[data-merit-marker]");
-      expect(marker?.style.transform).not.toBe("");
+      const state = container.querySelector<HTMLElement>("[data-disclosure-state]");
+      expect(state?.style.transform).not.toBe("");
     });
 
     expect(() => unmount()).not.toThrow();
   });
 
-  it("leaves every prize value in its final state under reduced motion", async () => {
+  it("leaves the withheld mark in its final state under reduced motion", async () => {
     stubMatchMedia(true);
     const { container } = render(<PrizePool config={DEFAULT_TOURNAMENT_CONFIG} />);
     const champion = container.querySelector<HTMLElement>('[data-podium-card="1"]');
@@ -86,20 +86,18 @@ describe("Prize pool motion", () => {
     await waitFor(() => expect(champion).toBeTruthy());
     // No GSAP "from" state was applied — nothing is hidden waiting for motion.
     expect(champion?.style.opacity).toBe("");
-    const marker = container.querySelector<HTMLElement>("[data-merit-marker]");
-    expect(marker?.style.transform).toBe("");
-    // The exact declared amount is rendered server-side and stays unchanged.
-    expect(container.textContent).toContain("₹1,00,000");
+    const state = container.querySelector<HTMLElement>("[data-disclosure-state]");
+    expect(state?.style.transform).toBe("");
+    // The withheld mark is rendered server-side and stays unchanged.
+    expect(container.textContent).toContain("TBA");
   });
 
-  it("renders the declared allocation even before any animation runs", () => {
+  it("renders TBA content even before any animation runs", () => {
     stubMatchMedia(false);
     const { container } = render(<PrizePool config={DEFAULT_TOURNAMENT_CONFIG} />);
     const text = container.textContent ?? "";
-    expect(text).toContain("₹1,00,000");
-    expect(text).toContain("₹25,000");
-    expect(text).toContain("₹15,000");
-    expect(text).toContain("₹10,000");
-    expect(text).toContain("₹40,000");
+    expect(text).toContain("TBA");
+    expect(text).toContain("The stakes will be revealed soon.");
+    expect(text).not.toContain("₹");
   });
 });

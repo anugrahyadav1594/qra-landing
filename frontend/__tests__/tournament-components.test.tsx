@@ -43,45 +43,81 @@ beforeEach(() => {
   }
 });
 
-describe("PrizePool", () => {
-  it("shows the champion prize as the centrepiece of a ₹1,00,000 pool", () => {
-    render(<PrizePool config={config} />);
-    expect(screen.getByText("₹25,000")).toBeInTheDocument();
-    expect(screen.getByText("₹15,000")).toBeInTheDocument();
-    // ₹10,000 appears twice by design: second runner-up and the merit block.
-    expect(screen.getAllByText("₹10,000").length).toBeGreaterThanOrEqual(2);
-    // The total appears in the header and again in the reconciliation line.
-    expect(screen.getAllByText("₹1,00,000").length).toBeGreaterThanOrEqual(2);
+describe("PrizePool — withheld pool", () => {
+  it("makes TBA the primary object of the section", () => {
+    const { container } = render(<PrizePool config={config} />);
+    const mark = container.querySelector('[data-prize="number"]');
+    expect(mark).toBeTruthy();
+    expect(mark?.textContent).toContain("TBA");
+    // The one supporting line the brief allows.
+    expect(screen.getByText("The stakes will be revealed soon.")).toBeInTheDocument();
+    expect(screen.getByText("To be announced")).toBeInTheDocument();
+  });
+
+  it("keeps the three places and their hierarchy without any value", () => {
+    const { container } = render(<PrizePool config={config} />);
     expect(screen.getByText("Champion")).toBeInTheDocument();
     expect(screen.getByText("First Runner-up")).toBeInTheDocument();
     expect(screen.getByText("Second Runner-up")).toBeInTheDocument();
+
+    const slots = container.querySelectorAll("[data-podium-amount]");
+    expect(slots).toHaveLength(3);
+    slots.forEach((slot) => expect(slot.textContent).toContain("TBA"));
   });
 
-  it("shows the merit block as 10 × ₹1,000", () => {
+  it("explains the withholding instead of estimating a reward", () => {
     render(<PrizePool config={config} />);
-    expect(screen.getByText("10 winners × ₹1,000")).toBeInTheDocument();
-  });
-
-  it("reflects a reconfigured prize pool", () => {
-    render(<PrizePool config={{ ...config, champion_prize: 40_000, cash_prize_pool: 75_000, prize_pool_total: 115_000 }} />);
-    expect(screen.getAllByText("₹40,000").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("₹1,15,000").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText("Every figure is under seal.")).toBeInTheDocument();
+    expect(
+      screen.getByText(/no estimate, placeholder amount or implied reward/i),
+    ).toBeInTheDocument();
+    expect(screen.getByText("Withheld by the organisers")).toBeInTheDocument();
   });
 });
 
-describe("TournamentTimeline", () => {
-  it("states the confirmed individual + college-qualifier structure", () => {
+describe("TournamentTimeline — competition structure", () => {
+  it("states the two stages in order", () => {
     render(<TournamentTimeline config={config} />);
-    expect(screen.getByText("Register individually")).toBeInTheDocument();
-    expect(screen.getByText("Select your onboarded college")).toBeInTheDocument();
-    expect(screen.getByText("College-level qualifying rounds")).toBeInTheDocument();
+    expect(screen.getByText("Stage 01")).toBeInTheDocument();
+    expect(screen.getByText("Stage 02")).toBeInTheDocument();
+    expect(screen.getByText("College Qualifying Rounds")).toBeInTheDocument();
+    expect(screen.getByText("The Grand Finale")).toBeInTheDocument();
   });
 
-  it("marks unconfirmed steps as to be announced instead of inventing rules", () => {
+  it("runs Round 1 → shortlisting → Round 2 → college qualifiers", () => {
+    const { container } = render(<TournamentTimeline config={config} />);
+    const order = Array.from(
+      container.querySelectorAll("[data-flow-round], [data-flow-gate]"),
+    ).map(
+      (node) =>
+        node.getAttribute("data-flow-round") ?? node.getAttribute("data-flow-gate"),
+    );
+    expect(order).toEqual(["news_based", "shortlisting", "simulation_based", "qualifiers"]);
+
+    expect(screen.getByText("News-Based Trading")).toBeInTheDocument();
+    expect(screen.getByText("Simulation-Based Trading")).toBeInTheDocument();
+    expect(
+      screen.getByText("Only students shortlisted from Round 1 advance to Round 2."),
+    ).toBeInTheDocument();
+  });
+
+  it("describes the Grand Finale as an external-venue title decider", () => {
     render(<TournamentTimeline config={config} />);
-    const pending = screen.getAllByText("To be announced");
-    expect(pending.length).toBeGreaterThan(0);
-    expect(screen.queryByText(/trading capital/i)).toBeNull();
+    expect(
+      screen.getByText(/compete against one another for the ultimate MTT title/),
+    ).toBeInTheDocument();
+    expect(screen.getByText("An external venue, announced by the organisers")).toBeInTheDocument();
+    expect(screen.getByText("College qualifiers from across Mumbai")).toBeInTheDocument();
+    expect(screen.getAllByText("MTT Champion").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("invents no date, venue, quota or participant count", () => {
+    const { container } = render(<TournamentTimeline config={config} />);
+    const text = container.textContent ?? "";
+    const year = String(new Date().getFullYear());
+    expect(text).not.toContain(year);
+    expect(text).not.toMatch(/\d+\s+(colleges|finalists|students|participants)/i);
+    expect(text).not.toContain("₹");
   });
 });
 
@@ -194,46 +230,69 @@ describe("TournamentFAQ", () => {
 
 /* ── Phase 1 redesign: the redesigned sections keep the same facts ────── */
 
-describe("PrizePool — allocation", () => {
-  it("shows the derived 60 / 40 cash-to-goodies split", () => {
-    render(<PrizePool config={config} />);
-    expect(screen.getByText(/^60\s*%$/)).toBeInTheDocument();
-    expect(screen.getByText(/^40\s*%$/)).toBeInTheDocument();
-    expect(screen.getByText("Cash prizes")).toBeInTheDocument();
-    expect(screen.getByText("Goodies")).toBeInTheDocument();
-  });
-
-  it("reconciles cash + goodies back to the declared total", () => {
-    render(<PrizePool config={config} />);
-    expect(screen.getByText(/₹60,000 cash \+ ₹40,000 goodies =/)).toBeInTheDocument();
-  });
-
-  it("renders the merit block as ten individually indexed markers", () => {
+describe("PrizePool — nothing numeric survives", () => {
+  it("prints no currency, no split and no breakdown", () => {
     const { container } = render(<PrizePool config={config} />);
-    const markers = container.querySelectorAll("[data-merit-marker]");
-    expect(markers).toHaveLength(config.merit_prize_count);
+    const text = container.textContent ?? "";
+    expect(text).not.toContain("₹");
+    expect(text).not.toMatch(/\b(60|40)\s*%/);
+    for (const amount of ["1,00,000", "60,000", "40,000", "25,000", "15,000", "10,000", "1,000"]) {
+      expect(text, amount).not.toContain(amount);
+    }
+    expect(container.querySelector("[data-prize-bar]")).toBeNull();
+    expect(container.querySelector("[data-merit-marker]")).toBeNull();
+  });
+
+  it("ignores withdrawn figures still held in the configuration", () => {
+    const { container } = render(
+      <PrizePool
+        config={{
+          ...config,
+          prize_pool_total: 100_000,
+          cash_prize_pool: 60_000,
+          goodies_and_merchandise: 40_000,
+          champion_prize: 25_000,
+          first_runner_up_prize: 15_000,
+          second_runner_up_prize: 10_000,
+          merit_prize_count: 10,
+          merit_prize_amount: 1_000,
+          merit_prize_total: 10_000,
+        }}
+      />,
+    );
+    const text = container.textContent ?? "";
+    expect(text).not.toContain("₹");
+    expect(text).not.toContain("1,00,000");
+    expect(text).not.toContain("25,000");
+    expect(container.querySelectorAll('[data-prize="number"]')).toHaveLength(1);
   });
 });
 
-describe("TournamentTimeline — journey", () => {
-  it("renders all seven stages with their index", () => {
-    render(<TournamentTimeline config={config} />);
-    for (const index of ["01", "02", "03", "04", "05", "06", "07"]) {
-      expect(screen.getAllByText(index).length).toBeGreaterThan(0);
+describe("TournamentTimeline — progression rail", () => {
+  it("numbers both rounds on the rail", () => {
+    const { container } = render(<TournamentTimeline config={config} />);
+    const indices = Array.from(
+      container.querySelectorAll("[data-flow-round]"),
+    ).map((node) => node.getAttribute("data-flow-round"));
+    expect(indices).toEqual(["news_based", "simulation_based"]);
+    expect(screen.getAllByText("Round 1").length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText("Round 2").length).toBeGreaterThanOrEqual(1);
+  });
+
+  it("shows the full path from college participation to the title", () => {
+    const { container } = render(<TournamentTimeline config={config} />);
+    const text = container.textContent ?? "";
+    for (const step of [
+      "College participation",
+      "Round 1 — News-Based Trading",
+      "Shortlisting",
+      "Round 2 — Simulation-Based Trading",
+      "College qualifiers",
+      "Grand Finale — External venue",
+      "MTT Champion",
+    ]) {
+      expect(text, step).toContain(step);
     }
-  });
-
-  it("reports how much of the structure is confirmed", () => {
-    render(<TournamentTimeline config={config} />);
-    expect(screen.getAllByText("04").length).toBeGreaterThanOrEqual(1);
-    expect(screen.getByText("/07")).toBeInTheDocument();
-  });
-
-  it("marks the qualifying, progression and final rounds as pending", () => {
-    render(<TournamentTimeline config={config} />);
-    // 3 of the 7 stages are still awaiting announcement (+ the legend key).
-    expect(screen.getAllByText("To be announced").length).toBeGreaterThanOrEqual(3);
-    expect(screen.getAllByText("Confirmed").length).toBeGreaterThanOrEqual(4);
   });
 });
 
@@ -282,8 +341,8 @@ describe("EventDetails — briefing board", () => {
       "Venue",
       "Eligibility",
       "Competition format",
-      "Qualifying rounds",
-      "Final round",
+      "College qualifying rounds",
+      "Grand Finale",
     ]) {
       expect(screen.getAllByText(label).length).toBeGreaterThanOrEqual(1);
     }
@@ -328,11 +387,36 @@ describe("TournamentFAQ — editorial accordion", () => {
       "Is there a registration fee?",
       "How does the qualifying round work?",
       "What is the prize pool?",
+      "Do I have to clear Round 1 to enter Round 2?",
+      "What is the Grand Finale?",
       "When and where is the tournament?",
       "Does registering guarantee me a slot?",
     ]) {
       expect(screen.getByText(question)).toBeInTheDocument();
     }
+  });
+
+  it("answers the prize question with TBA and no figure", () => {
+    render(<TournamentFAQ config={config} />);
+    const trigger = screen.getByRole("button", { name: /what is the prize pool\?/i });
+    const panel = document.getElementById(trigger.getAttribute("aria-controls") ?? "");
+    expect(panel?.textContent).toContain("TBA");
+    expect(panel?.textContent).toContain("The stakes will be revealed soon.");
+    expect(panel?.textContent).not.toContain("₹");
+  });
+
+  it("states the two-round progression and the finale", () => {
+    render(<TournamentFAQ config={config} />);
+    const gate = screen.getByRole("button", {
+      name: /do i have to clear round 1 to enter round 2\?/i,
+    });
+    const gatePanel = document.getElementById(gate.getAttribute("aria-controls") ?? "");
+    expect(gatePanel?.textContent).toMatch(/news-based/i);
+    expect(gatePanel?.textContent).toMatch(/simulation-based/i);
+
+    const finale = screen.getByRole("button", { name: /what is the grand finale\?/i });
+    const finalePanel = document.getElementById(finale.getAttribute("aria-controls") ?? "");
+    expect(finalePanel?.textContent).toMatch(/external venue/i);
   });
 
   it("exposes expanded state and panel association for assistive tech", async () => {

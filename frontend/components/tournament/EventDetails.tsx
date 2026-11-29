@@ -11,7 +11,12 @@ import {
   Surface,
   TechLabel,
 } from "@/components/tournament/primitives";
-import { countdownParts, formatDateTime, type TournamentConfig } from "@/lib/tournament";
+import {
+  PRIZE_TBA,
+  countdownParts,
+  formatDateTime,
+  type TournamentConfig,
+} from "@/lib/tournament";
 
 type Row = { label: string; value: string | null };
 
@@ -34,8 +39,8 @@ export function EventDetails({ config }: { config: TournamentConfig }) {
     { label: "Venue", value: config.venue },
     { label: "Eligibility", value: config.eligibility },
     { label: "Competition format", value: config.competition_format },
-    { label: "Qualifying rounds", value: config.qualifying_round_info },
-    { label: "Final round", value: config.final_round_info },
+    { label: "College qualifying rounds", value: config.qualifying_round_info },
+    { label: "Grand Finale", value: config.final_round_info },
   ];
 
   const announcedCount = rows.filter((row) => row.value).length;
@@ -67,7 +72,7 @@ export function EventDetails({ config }: { config: TournamentConfig }) {
                     Updated as it is confirmed.
                   </>
                 }
-                description="Dates, venue, eligibility and round structure are published by the organisers as soon as they are locked. Anything still open is marked clearly instead of being guessed."
+                description="The round structure is confirmed: two college rounds, then the Grand Finale. Dates, the finale venue and eligibility are published by the organisers as soon as they are locked — anything still open is marked clearly instead of being guessed."
               />
             </div>
 
@@ -111,7 +116,7 @@ export function EventDetails({ config }: { config: TournamentConfig }) {
                     { label: "Participation", value: config.participation_type },
                     { label: "Qualifiers", value: config.qualifying_format },
                     { label: "Location", value: config.location_context },
-                    { label: "Prize pool", value: `₹${config.prize_pool_total.toLocaleString("en-IN")}` },
+                    { label: "Prize pool", value: PRIZE_TBA },
                   ].map((row) => (
                     <div
                       key={row.label}
