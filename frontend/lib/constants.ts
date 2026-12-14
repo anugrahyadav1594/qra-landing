@@ -1,20 +1,16 @@
-/** Public site constants. Placeholder company domain — replace with the
- * real domain per ARCHITECTURE.md §24 / open question O1. */
+/** Public-facing company identity and site configuration. */
 
 export const COMPANY_NAME = "Quantrelic Analytics Private Limited";
-export const PRODUCT_FULL_NAME = "Quantrelic Research Agent";
 export const SITE_NAME = "Quantrelic Analytics";
 export const SITE_DESCRIPTION =
-  "QRA — the Quantrelic Research Agent — turns a ticker into a thesis: investigating financial statements, filings, news and market signals so investors can decide with clarity.";
+  "Quantrelic Analytics is an independent financial technology company building thoughtful digital experiences for markets, simulation, and decision-making. Organiser of the Mumbai Trading Tournament.";
 export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
-/** Single real product — the waitlist posts with this slug (§9). */
-export const WAITLIST_PRODUCT_SLUG = "qra";
+/** Kept as an internal identifier for the existing waitlist API contract only. */
+export const WAITLIST_PRODUCT_SLUG = "company-updates";
 
 export const NAV_LINKS = [
-  { href: "/product", label: "Product" },
-  { href: "/#how-it-works", label: "How it works" },
-  { href: "/research", label: "Research" },
+  { href: "/#mtt", label: "Mumbai Trading Tournament" },
   { href: "/about", label: "About" },
   { href: "/careers", label: "Careers" },
   { href: "/contact", label: "Contact" },
@@ -22,18 +18,16 @@ export const NAV_LINKS = [
 
 export const FOOTER_COLUMNS = [
   {
-    title: "Product",
+    title: "Explore",
     links: [
-      { href: "/product", label: "Product" },
-      { href: "/research", label: "Research" },
-      { href: "/waitlist", label: "Join the waitlist" },
+      { href: "/tournament", label: "Mumbai Trading Tournament" },
+      { href: "/about", label: "About Quantrelic" },
+      { href: "/careers", label: "Careers" },
     ],
   },
   {
-    title: "Company",
+    title: "Connect",
     links: [
-      { href: "/about", label: "About" },
-      { href: "/careers", label: "Careers" },
       { href: "/contact", label: "Contact" },
       { href: "/feedback", label: "Feedback" },
     ],
@@ -49,14 +43,13 @@ export const FOOTER_COLUMNS = [
 ] as const;
 
 export const FOOTER_TAGLINE =
-  "AI-powered financial research. Built for better questions, deeper investigation, and clearer thinking.";
+  "Thoughtful financial technology experiences, shaped by curiosity and intentional engineering.";
 
 export const WAITLIST_INTERESTS = [
-  "Prefer not to say",
-  "Deep company research",
-  "Faster due diligence",
-  "Tracking filings & news",
-  "Just exploring",
+  "Company news",
+  "Mumbai Trading Tournament",
+  "Partnerships and collaboration",
+  "General updates",
 ];
 
 export const FEEDBACK_CATEGORIES = [
@@ -70,12 +63,11 @@ export const FEEDBACK_CATEGORIES = [
 
 export const CONTACT_TOPICS = [
   { value: "website", label: "Website issue", category: "website" },
-  { value: "sales", label: "Sales / partnership", category: "sales" },
+  { value: "sales", label: "Business / partnership", category: "sales" },
   { value: "careers", label: "Careers question", category: "careers" },
   { value: "other", label: "Something else", category: "other" },
 ] as const;
 
-/** Honeypot field name — must match the backend's HONEYPOT_FIELD_NAME. */
 export const HONEYPOT_FIELD_NAME =
   process.env.NEXT_PUBLIC_HONEYPOT_FIELD_NAME || "company_website";
 

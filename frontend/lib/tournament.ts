@@ -22,8 +22,8 @@ import {
 
 export const TOURNAMENT_NAME = "Quantrelic's Mumbai Trading Tournament";
 export const TOURNAMENT_SHORT_NAME = "MTT";
-export const TOURNAMENT_ORGANIZER = "Quant Relic Analytics Private Limited";
-export const TOURNAMENT_POWERED_BY = "POWERED BY QUANT RELIC";
+export const TOURNAMENT_ORGANIZER = "Quantrelic Analytics Private Limited";
+export const TOURNAMENT_POWERED_BY = "POWERED BY QUANTRELIC";
 export const TOURNAMENT_SLUG = "mtt";
 
 /** Currencies are rendered with the Indian numbering system. */

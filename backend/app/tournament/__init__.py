@@ -1,6 +1,6 @@
 """Quantrelic's Mumbai Trading Tournament (MTT) — tournament platform.
 
-A self-contained module that extends the existing QRA FastAPI backend:
+A self-contained module that extends the Quantrelic Analytics FastAPI backend:
 
     models.py       SQLAlchemy entities (tournament, colleges, sponsors,
                     registrations, leaderboard, consents, audit log)

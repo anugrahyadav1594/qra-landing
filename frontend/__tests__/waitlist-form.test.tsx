@@ -1,5 +1,5 @@
 /** WaitlistForm behaviour: validation, submission payload, success/429/error.
- * The form posts for the single real product — QRA (slug "qra") — with the
+ * The form posts for company updates with the
  * optional interest mapped into source.utm_source. */
 
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
@@ -25,15 +25,15 @@ describe("WaitlistForm", () => {
     expect(screen.getByText(/consent to waitlist contact is required/i)).toBeInTheDocument();
   });
 
-  it("submits the validated QRA payload with interest attribution", async () => {
+  it("submits the validated company-updates payload with interest attribution", async () => {
     const fetchMock = mockFetchResponse(201, {
-      entry_id: "e1", slug: "qra", status: "registered", already_present: false,
+      entry_id: "e1", slug: "company-updates", status: "registered", already_present: false,
     });
     vi.stubGlobal("fetch", fetchMock);
 
     render(<WaitlistForm />);
     await userEvent.type(screen.getByTestId("waitlist-email"), "ada@example.com");
-    await userEvent.selectOptions(screen.getByTestId("waitlist-interest"), "Faster due diligence");
+    await userEvent.selectOptions(screen.getByTestId("waitlist-interest"), "Company news");
     await userEvent.click(screen.getByTestId("waitlist-consent"));
     await userEvent.click(screen.getByTestId("waitlist-submit"));
 
@@ -42,8 +42,8 @@ describe("WaitlistForm", () => {
     expect(url).toBe("/api/v1/waitlist");
     const body = JSON.parse(options.body);
     expect(body.email).toBe("ada@example.com");
-    expect(body.slug).toBe("qra");
-    expect(body.source.utm_source).toBe("Faster due diligence");
+    expect(body.slug).toBe("company-updates");
+    expect(body.source.utm_source).toBe("Company news");
     expect(body.consent_waitlist_contact).toBe(true);
     // clean (human) submission — the honeypot trap key stays out of the
     // strict JSON payload; it is only sent when a bot fills the field
@@ -54,7 +54,7 @@ describe("WaitlistForm", () => {
 
   it("treats already_present as a success with the right message", async () => {
     vi.stubGlobal("fetch", mockFetchResponse(200, {
-      entry_id: "e1", slug: "qra", status: "registered", already_present: true,
+      entry_id: "e1", slug: "company-updates", status: "registered", already_present: true,
     }));
     render(<WaitlistForm />);
     await userEvent.type(screen.getByTestId("waitlist-email"), "ada@example.com");

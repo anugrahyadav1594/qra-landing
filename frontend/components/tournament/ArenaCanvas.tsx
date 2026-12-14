@@ -34,12 +34,17 @@ function supportsWebGL(): boolean {
 }
 
 function isLowPower(): boolean {
-  if (typeof navigator === "undefined") return false;
+  if (typeof navigator === "undefined") return true;
   const cores = navigator.hardwareConcurrency ?? 4;
   const saveData =
     (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData ??
     false;
   return cores <= 4 || saveData;
+}
+
+function isSmallScreen(): boolean {
+  if (typeof window === "undefined") return true;
+  return window.matchMedia?.("(max-width: 700px)").matches ?? false;
 }
 
 /**
@@ -63,7 +68,7 @@ export function ArenaCanvas({
   const [allowMotion, setAllowMotion] = useState(false);
 
   useEffect(() => {
-    if (forceStatic || prefersReducedMotion() || !supportsWebGL()) {
+    if (forceStatic || prefersReducedMotion() || !supportsWebGL() || isLowPower() || isSmallScreen()) {
       setWebgl(false);
     } else {
       setWebgl(true);

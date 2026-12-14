@@ -59,7 +59,7 @@ def send_one_time_code(settings: Settings, email: str, code: str) -> EmailResult
         "It expires in "
         f"{settings.mtt_otp_ttl_minutes} minutes. If you did not request it, "
         "you can ignore this message.\n\n"
-        "— Quant Relic Analytics Private Limited"
+        "— Quantrelic Analytics Private Limited"
     )
     return _send(settings, email, "Your MTT sign-in code", body)
 
@@ -90,7 +90,7 @@ def send_registration_confirmation(
         "entry is reviewed and the status above always reflects the current "
         "decision.",
         "",
-        "— Quant Relic Analytics Private Limited",
+        "— Quantrelic Analytics Private Limited",
     )
     return _send(
         settings, email, f"MTT registration received — {registration_id}", "\n".join(lines)

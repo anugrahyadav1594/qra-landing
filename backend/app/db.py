@@ -1,9 +1,4 @@
-"""Database engine/session wiring + startup seed content.
-
-Local development uses SQLite (zero-config); ARCHITECTURE.md §8 targets
-PostgreSQL 16+ on Neon in production — the DSN is fully configurable via
-DATABASE_URL in .env.
-"""
+"""Database engine/session wiring and conservative, migration-safe seed data."""
 
 from __future__ import annotations
 
@@ -12,7 +7,7 @@ from contextlib import contextmanager
 
 from sqlalchemy import create_engine, event
 from sqlalchemy.engine import Engine
-from sqlalchemy.orm import Session, sessionmaker
+from sqlalchemy.orm import Session
 
 from .models import Base
 
@@ -28,13 +23,11 @@ def build_engine(database_url: str) -> Engine:
             cursor.execute("PRAGMA foreign_keys=ON")
             cursor.close()
 
-        # ensure the parent directory exists (e.g. ./data)
         path = database_url.split("///", 1)[-1]
         if path and path != ":memory:":
             os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
 
-    engine = create_engine(database_url, connect_args=connect_args, future=True)
-    return engine
+    return create_engine(database_url, connect_args=connect_args, future=True)
 
 
 def init_db(engine: Engine) -> None:
@@ -55,151 +48,95 @@ def session_scope(engine: Engine):
 
 
 def seed_if_empty(engine: Engine) -> None:
-    """Insert the demo content set once (product, updates, postings).
+    """Seed non-sensitive demo records and sanitize older pre-launch copy.
 
-    The team endpoint stays available but is intentionally unseeded —
-    the public team surface ships with no fabricated people.
+    The company-updates record remains an internal target for the established
+    opt-in endpoint. Product catalog reads are deliberately disabled until a
+    public product has been approved for launch.
     """
     from .models import JobPosting, Product, Update
     from .utils import now_utc, uuid7
 
+    now = now_utc()
     with Session(engine) as session:
-        if session.query(Product).count() > 0:
-            return
+        product = session.query(Product).filter_by(slug="company-updates").first()
+        if product is None:
+            legacy = session.query(Product).filter_by(slug="qra").first()
+            if legacy:
+                product = legacy
+                product.slug = "company-updates"
+            else:
+                product = Product(
+                    id=uuid7(), slug="company-updates", name="Company updates",
+                    tagline="Occasional news from Quantrelic Analytics.",
+                    description_md="Subscribe to occasional company updates from Quantrelic Analytics.",
+                    domain=None, status="waitlist_only", display_order=1,
+                    accepts_waitlist=True, created_at=now, updated_at=now,
+                )
+                session.add(product)
+        product.name = "Company updates"
+        product.tagline = "Occasional news from Quantrelic Analytics."
+        product.description_md = "Subscribe to occasional company updates from Quantrelic Analytics."
+        product.domain = None
+        product.status = "waitlist_only"
+        product.accepts_waitlist = True
+        product.updated_at = now
 
-        products = [
-            Product(
-                id=uuid7(), slug="qra", name="QRA",
-                tagline="Quantrelic Research Agent — AI-powered financial research.",
-                description_md=(
-                    "QRA — the Quantrelic Research Agent — turns a ticker into "
-                    "a thesis. It investigates financial statements, filings, "
-                    "news and market signals so investors can research with "
-                    "greater depth and clarity.\n\n"
-                    "### From ticker to thesis\n"
-                    "Start with a company or ticker. QRA assembles the "
-                    "information that matters — fundamentals, financial "
-                    "statements, filings and disclosures, recent developments — "
-                    "and organizes it into a structured view: evidence, context, "
-                    "risks, catalysts, and the shape of an investment thesis.\n\n"
-                    "### What QRA is not\n"
-                    "- Not a chatbot — it runs a structured investigation, not "
-                    "a conversation.\n"
-                    "- Not a stock screener — it goes deep on a company instead "
-                    "of ranking thousands.\n"
-                    "- Not an advisor — QRA does not provide investment advice "
-                    "and does not make investment decisions for you. QRA "
-                    "investigates. You decide.\n\n"
-                    "### Status\n"
-                    "**Early access — waitlist open.**"
-                ),
-                domain=None, status="waitlist_only", display_order=1,
-                accepts_waitlist=True, created_at=now_utc(), updated_at=now_utc(),
-            ),
+        # Any other historical catalog records are kept for referential
+        # integrity but never exposed or accepted for new signups.
+        for other in session.query(Product).filter(Product.id != product.id).all():
+            other.status = "archived"
+            other.accepts_waitlist = False
+            other.name = "Archived development record"
+            other.tagline = ""
+            other.description_md = ""
+
+        update_copy = {
+            "waitlist-open": ("Company updates", "Occasional updates from Quantrelic Analytics. Subscribe if you would like to hear from us."),
+            "company-direction": ("A company built with intent", "Quantrelic Analytics is developing thoughtful financial technology experiences with careful engineering and a focus on people."),
+            "hiring": ("Working at Quantrelic", "Explore current opportunities with Quantrelic Analytics on the careers page."),
+        }
+        for slug, (title, body) in update_copy.items():
+            update = session.query(Update).filter_by(slug=slug).first()
+            if update is None and slug == "company-direction":
+                update = session.query(Update).filter_by(slug="why-we-built-qra").first()
+            if update:
+                update.slug = slug
+                update.title, update.body_md = title, body
+        if session.query(Update).filter_by(slug="company-news").first() is None:
+            session.add(Update(id=uuid7(), slug="company-news", title="Updates from Quantrelic Analytics",
+                               body_md="Occasional notes on the company, its initiatives, and the work we are ready to share.",
+                               published_at=now, created_at=now))
+
+        # Seed role records required by the existing application workflow;
+        # descriptions intentionally avoid unsupported product details.
+        roles = [
+            ("founding-engineer", "Founding Engineer", "Engineering", "Help build reliable digital experiences and the systems that support them, working closely with the team from early design through delivery.", "- Experience building production web applications or data systems\n- Comfortable owning work across the stack\n- Bias for clear, well-tested engineering\n- Based in India"),
+            ("product-designer", "Product Designer", "Design", "Shape accessible digital experiences with clear interaction patterns and strong attention to detail.", "- Strong portfolio of shipped digital product work\n- Fluency with design systems and accessibility\n- Experience designing for mobile-first audiences"),
+            ("growth-generalist", "Growth & Community", "Growth", "Support company communications, community relationships, and thoughtful outreach.", "- Experience communicating about products or communities\n- Comfortable across email, content, and community channels\n- Data-literate and privacy-conscious"),
         ]
-        session.add_all(products)
+        for slug, title, department, description, requirements in roles:
+            posting = session.query(JobPosting).filter_by(slug=slug).first()
+            if posting:
+                posting.title = title
+                posting.description_md = description
+                posting.requirements_md = requirements
+                posting.department = department
+            else:
+                session.add(JobPosting(
+                    id=uuid7(), slug=slug, title=title, department=department,
+                    location_type="remote", location="India (remote)",
+                    employment_type="full_time", description_md=description,
+                    requirements_md=requirements, compensation_range=None,
+                    status="open", created_at=now,
+                ))
 
-        updates = [
-            Update(id=uuid7(), slug="waitlist-open",
-                   title="Early access to QRA is open",
-                   body_md=(
-                       "The waitlist for QRA — the Quantrelic Research Agent — "
-                       "is open. Early access opens in cohorts, in waitlist "
-                       "order.\n\n"
-                       "Joining takes ten seconds: one email, and you're in "
-                       "line. Waitlist updates only — no spam."
-                   ),
-                   published_at=now_utc(), created_at=now_utc()),
-            Update(id=uuid7(), slug="why-we-built-qra",
-                   title="Why we're building QRA",
-                   body_md=(
-                       "Financial research is scattered across filings, "
-                       "terminals, news feeds and PDFs — and the connections "
-                       "between them are made by hand, in a notebook, in a "
-                       "spreadsheet.\n\n"
-                       "We're building QRA because the work of research should "
-                       "be about connecting what already exists, not gathering "
-                       "it. QRA is designed to be an evidence-first research "
-                       "companion: it investigates, it organizes, it cites its "
-                       "sources — and the decision is always yours."
-                   ),
-                   published_at=now_utc(), created_at=now_utc()),
-            Update(id=uuid7(), slug="hiring", title="We're hiring",
-                   body_md=(
-                       "Founding engineers, a product designer and a growth "
-                       "generalist — see the [careers page](/careers) and "
-                       "apply in under five minutes. We're a small, "
-                       "remote-first team building QRA."
-                   ),
-                   published_at=now_utc(), created_at=now_utc()),
-        ]
-        session.add_all(updates)
-
-        postings = [
-            JobPosting(
-                id=uuid7(), slug="founding-engineer", title="Founding Engineer (AI & Data)",
-                department="Engineering", location_type="remote", location="India (remote)",
-                employment_type="full_time",
-                description_md=(
-                    "You'll build the systems that power QRA: the pipelines "
-                    "that collect and normalize financial information, the "
-                    "research engine that connects it, and the interface where "
-                    "the investigation happens — alongside the founding team.\n\n"
-                    "### The stack\n"
-                    "Next.js (App Router, TypeScript) frontend, FastAPI/"
-                    "PostgreSQL backend, data pipelines for filings, statements "
-                    "and news, managed hosting."
-                ),
-                requirements_md=(
-                    "- 3+ years building production web apps or data systems "
-                    "(TypeScript or Python)\n"
-                    "- Comfortable owning the full stack: pipelines, APIs, UI\n"
-                    "- Bias for boring, well-tested architecture\n"
-                    "- Based in India (remote-first team)"
-                ),
-                compensation_range=None, status="open", created_at=now_utc(),
-            ),
-            JobPosting(
-                id=uuid7(), slug="product-designer", title="Product Designer",
-                department="Design", location_type="remote", location="India (remote)",
-                employment_type="full_time",
-                description_md=(
-                    "Design the research workspace: how evidence, context, "
-                    "risks and catalysts are presented so a researcher can "
-                    "reason, not skim. Accessibility is a hard target, not a "
-                    "stretch goal."
-                ),
-                requirements_md=(
-                    "- Strong portfolio of shipped web product work\n"
-                    "- Fluency with design systems and WCAG 2.2 AA\n"
-                    "- Experience designing for mobile-first audiences"
-                ),
-                compensation_range=None, status="open", created_at=now_utc(),
-            ),
-            JobPosting(
-                id=uuid7(), slug="growth-generalist", title="Growth & Community",
-                department="Growth", location_type="remote", location="India (remote)",
-                employment_type="full_time",
-                description_md=(
-                    "Own the top of the funnel: waitlist conversion, launch "
-                    "announcements, community. You'll work with consent-first "
-                    "analytics — no dark patterns here."
-                ),
-                requirements_md=(
-                    "- Shipped and measured a launch before\n"
-                    "- Comfortable with email, content and community channels\n"
-                    "- Data-literate; respects privacy"
-                ),
-                compensation_range=None, status="open", created_at=now_utc(),
-            ),
-            JobPosting(
+        closed_role = session.query(JobPosting).filter_by(slug="intern-summer-2025").first()
+        if closed_role is None:
+            session.add(JobPosting(
                 id=uuid7(), slug="intern-summer-2025", title="Engineering Intern (closed)",
                 department="Engineering", location_type="remote", location="India (remote)",
-                employment_type="intern",
-                description_md="This posting is closed and kept for reference.",
-                requirements_md="-", compensation_range=None, status="closed",
-                created_at=now_utc(),
-            ),
-        ]
-        session.add_all(postings)
+                employment_type="intern", description_md="This posting is closed and retained for reference.",
+                requirements_md="-", compensation_range=None, status="closed", created_at=now,
+            ))
         session.commit()

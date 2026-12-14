@@ -23,7 +23,7 @@ export function Footer() {
         </div>
         <div className="mt-12 flex flex-col gap-3 border-t border-white/5 pt-6 text-xs text-paper-dim/40 sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.</p>
-          <p>QRA does not provide investment advice. QRA investigates. You decide.</p>
+          <p>Quantrelic Analytics is the company. MTT is its flagship current initiative.</p>
         </div>
       </div>
     </footer>

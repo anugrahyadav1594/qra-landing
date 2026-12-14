@@ -11,6 +11,10 @@
 
 ---
 
+> **Current public-brand/content override (2026-12):** this document is an older technical platform specification. Its product-showcase and launch assumptions are superseded by the current Phase 1 website. QRA means the initials of Quantrelic Analytics only; there is no finalized public product name or product presentation. The corporate site identifies Quantrelic Analytics as the parent company and MTT as its flagship current initiative, while `/tournament/*` remains an independent experience. Public product catalog reads are disabled until a product is approved for launch. Use the current route/components and backend code as the source of truth for the live site.
+
+---
+
 ## Table of Contents
 
 1. [How to use this document](#1-how-to-use-this-document)

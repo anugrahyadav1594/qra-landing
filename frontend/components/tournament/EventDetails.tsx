@@ -200,7 +200,7 @@ export function EventDetails({ config }: { config: TournamentConfig }) {
                       href="/contact"
                       className="arena-focus rounded text-flare-300 underline decoration-flare-500/40 underline-offset-4"
                     >
-                      the Quant Relic contact page
+                      the Quantrelic contact page
                     </a>
                   )}
                   .

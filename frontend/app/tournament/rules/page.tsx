@@ -128,7 +128,7 @@ export default async function RulesPage() {
           Rules may be updated by the organisers; every update is announced and the current version
           always lives on this page. Questions?{" "}
           <Link href="/contact" className="arena-focus rounded text-flare-300 underline underline-offset-4">
-            Contact Quant Relic
+            Contact Quantrelic
           </Link>
           .
         </p>

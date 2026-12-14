@@ -1,4 +1,4 @@
-"""QRA platform API — FastAPI application.
+"""Quantrelic Analytics platform API — FastAPI application.
 
 Local development entry point. The public HTTP contract is versioned under
 `/api/v1/*` per ARCHITECTURE.md §13 / ADR-007.
@@ -37,7 +37,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         yield
 
     app = FastAPI(
-        title="QRA API",
+        title="Quantrelic Analytics API",
         version="1.0.0",
         docs_url="/api/docs" if settings.environment != "production" else None,
         openapi_url="/api/openapi.json" if settings.environment != "production" else None,
@@ -75,7 +75,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     @app.get("/")
     def root():
-        return {"name": "QRA API", "docs": "/api/docs"}
+        return {"name": "Quantrelic Analytics API", "docs": "/api/docs"}
 
     return app
 

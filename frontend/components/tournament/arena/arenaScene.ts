@@ -41,15 +41,15 @@ const FLARE_LIGHT = 0xffaa70;
 const ARENA_DARK = 0x090a0d;
 
 const SEGMENTS = 28;
-const PARTICLES = 520;
+const PARTICLES = 220;
 const CANDLES = 16;
 
 /** Phases of the ENTER THE ARENA sequence (fractions of the total run). */
 const PHASE = {
-  powerOnEnd: 0.17,
-  arenaEnd: 0.4,
-  ignitionEnd: 0.63,
-  revealEnd: 0.83,
+  powerOnEnd: 0.12,
+  arenaEnd: 0.48,
+  ignitionEnd: 0.76,
+  revealEnd: 0.94,
 } as const;
 
 const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
@@ -147,8 +147,8 @@ export function createArenaScene(options: ArenaSceneOptions): ArenaHandle {
     color: FLARE,
     emissive: FLARE,
     emissiveIntensity: 0.6,
-    roughness: 0.35,
-    metalness: 0.65,
+    roughness: 0.58,
+    metalness: 0.12,
     transparent: true,
     opacity: 0.95,
   });
@@ -170,8 +170,8 @@ export function createArenaScene(options: ArenaSceneOptions): ArenaHandle {
       color: FLARE,
       emissive: FLARE,
       emissiveIntensity: 1.6,
-      roughness: 0.28,
-      metalness: 0.7,
+      roughness: 0.52,
+      metalness: 0.1,
       transparent: true,
       opacity: 0,
     });
@@ -306,20 +306,19 @@ export function createArenaScene(options: ArenaSceneOptions): ArenaHandle {
     glow.material.opacity = 0.12 + 0.55 * easeOut(powerOn) + 0.25 * reveal;
     glow.scale.setScalar(0.6 + 0.55 * easeOut(powerOn));
 
-    // Act 2 — the arena awakens: segments complete the circle.
-    const lit = Math.floor(easeOut(awaken) * SEGMENTS);
+    // Act 2 — an unbroken, fluid ring emerges together rather than assembling.
+    const ringReveal = easeOut(awaken);
     for (let index = 0; index < SEGMENTS; index += 1) {
-      const reachable = index <= lit;
-      const target = reachable ? 1 : 0;
       const material = segmentMaterials[index];
-      material.opacity += (target - material.opacity) * 0.35;
-      material.emissiveIntensity = 0.9 + 1.5 * material.opacity;
+      const breathing = 0.9 + Math.sin(index * 0.22 + awaken * Math.PI) * 0.1;
+      material.opacity = ringReveal * breathing;
+      material.emissiveIntensity = 1.05 + ringReveal * 0.55;
     }
-    const railOpacity = 0.15 + 0.8 * easeOut(awaken);
+    const railOpacity = 0.08 + 0.82 * ringReveal;
     (rail.material as THREE.MeshStandardMaterial).opacity = railOpacity;
-    tickMaterial.opacity = 0.35 * easeOut(awaken);
-    arena.rotation.z = (1 - easeOut(awaken)) * -0.5 + awaken * 0.12;
-    arena.rotation.x = -0.72 + (1 - easeOut(awaken)) * 0.5;
+    tickMaterial.opacity = 0.22 * ringReveal;
+    arena.rotation.z = -0.18 + ringReveal * 0.08;
+    arena.rotation.x = -0.72 + (1 - ringReveal) * 0.18;
 
     // Act 3 — market ignition: candlesticks and the market line converge.
     candleMaterial.opacity = 0.55 * easeOut(ignition);
@@ -341,14 +340,14 @@ export function createArenaScene(options: ArenaSceneOptions): ArenaHandle {
     // Ambient particles
     particleMaterial.opacity = 0.15 * powerOn + 0.45 * easeOut(awaken) + 0.2 * ignition;
 
-    // Act 5 — enter the arena: the ring expands past the frame.
+    // Act 5 — the formed ring breathes outward into the MTT environment.
     if (enter > 0) {
       const push = easeInOut(enter);
-      arena.scale.setScalar(1 + push * 13);
-      glow.scale.setScalar(1.15 + push * 16);
-      glow.material.opacity = Math.max(0, 0.9 - push * 0.55);
-      camera.position.z = 6.6 - push * 2.4;
-      particleMaterial.opacity = Math.max(0, 0.8 - push * 0.9);
+      arena.scale.setScalar(1 + push * 0.42);
+      glow.scale.setScalar(1.15 + push * 1.1);
+      glow.material.opacity = Math.max(0, 0.9 - push * 0.38);
+      camera.position.z = 6.6 - push * 0.35;
+      particleMaterial.opacity = Math.max(0, 0.72 - push * 0.5);
     }
   }
 

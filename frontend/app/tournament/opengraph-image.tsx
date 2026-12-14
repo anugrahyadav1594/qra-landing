@@ -225,7 +225,7 @@ export default function TournamentOpengraphImage() {
           }}
         >
           <div style={{ fontSize: 18, letterSpacing: 5, color: "#96979E" }}>
-            {`${config.short_name} · POWERED BY QUANT RELIC`}
+            {`${config.short_name} · POWERED BY QUANTRELIC`}
           </div>
           <div style={{ fontSize: 18, letterSpacing: 3, color: "#FF792F" }}>
             {config.location_context.toUpperCase()}

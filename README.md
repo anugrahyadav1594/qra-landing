@@ -1,19 +1,15 @@
-# Quantrelic Analytics — QRA Website
+# Quantrelic Analytics — Corporate Website & MTT Platform
 
-The **Quantrelic Analytics** website: public marketing pages for **QRA — the
-Quantrelic Research Agent** (Quantrelic Analytics Private Limited's first
-product, an AI-powered financial research tool) — plus waitlist, feedback,
-contact and careers-application flows, **and the complete platform for
-Quantrelic's Mumbai Trading Tournament (MTT)**: landing page, individual
-registration, participant dashboard, leaderboard and a protected admin
-console. Built to the specification in
-**[`ARCHITECTURE.md`](./ARCHITECTURE.md)** (the single source of technical truth
-for this platform).
+The official website of Quantrelic Analytics Private Limited, with the
+Mumbai Trading Tournament (MTT) maintained as a separate, independently
+branded experience. The corporate homepage is currently in its MTT campaign
+phase; the company is the parent identity and MTT is its flagship initiative.
+The unfinished financial-technology product is intentionally not presented
+publicly. Existing contact, careers, feedback, tournament registration,
+participant, leaderboard, and administration flows remain backed by the
+FastAPI service.
 
-> **Logo:** the brand mark is referenced at `frontend/public/image.png` and is
-> always rendered at its original proportions. The committed file is a
-> **placeholder** — replace it with the official `image.png` and it appears
-> everywhere automatically (nav, footer, metadata, JSON-LD).
+> **Brand mark:** the corporate navigation uses a lightweight inline Quantrelic Analytics monogram, and the root Open Graph card is generated from company-level copy. No unfinished product artwork or mockups are published.
 
 | Layer | Stack | Where |
 |---|---|---|
@@ -103,7 +99,7 @@ Useful checks:
 ```bash
 curl http://localhost:3000/api/v1/health                  # liveness (proxied through Next)
 curl http://localhost:3000/api/v1/health/deep             # DB/storage checks + effective limits
-curl http://localhost:3000/api/v1/products                # seeded product list
+curl http://localhost:3000/api/v1/products                # empty until a public product launch
 ```
 
 ---
@@ -199,7 +195,7 @@ make typecheck         # tsc --noEmit
 # happy path
 curl -s -X POST http://localhost:8000/api/v1/waitlist \
   -H 'Content-Type: application/json' \
-  -d '{"slug":"qra","email":"you@example.com","consent_waitlist_contact":true,"honeypot":"","client_ts":1757100000000}'
+  -d '{"slug":"company-updates","email":"you@example.com","consent_waitlist_contact":true,"honeypot":"","client_ts":1757100000000}'
 # duplicate → 200 {"already_present": true}
 # honeypot filled → 200 {"screened": true, "status": "dropped"}
 # disposable email → 422 {"error":{"code":"disposable_email", ...}}
@@ -216,8 +212,7 @@ MTT is a trading competition for college students across Mumbai. Participants
 **register individually** and **represent an onboarded college**, then compete
 in **two consecutive college rounds** — news-based trading, then
 simulation-based trading — before **the Grand Finale** at an external venue.
-The tournament lives inside this repository as a self-contained module — the
-corporate site, its pages and its API are untouched.
+The tournament remains an independent route environment in this repository. Its nested layout and navigation are isolated from the corporate site, which promotes MTT through a dedicated flagship section.
 
 ### 6.1 Routes
 
@@ -239,7 +234,7 @@ Confirmed by the organisers (seeded into `tournament_configs`):
 | Fact | Value |
 |---|---|
 | Event name | Quantrelic's Mumbai Trading Tournament (MTT) |
-| Organiser | Quant Relic Analytics Private Limited |
+| Organiser | Quantrelic Analytics Private Limited |
 | Prize pool | **TBA** — withheld pending the organisers' announcement |
 | Participation | Individual |
 | Structure | Two stages: college qualifying rounds, then the Grand Finale |
@@ -280,30 +275,17 @@ state, and the countdown does not appear at all until a real event date is set.
   notched panels, halftone + grain textures, technical grids, market-inspired
   ornament, asymmetric editorial layouts, sharp corners.
 
-### 6.4 Startup animation — ENTER THE ARENA
+### 6.4 MTT arrival animation
 
 `components/tournament/ArenaLoader.tsx` + `arena/arenaScene.ts` (Three.js).
+The orange MTT arrival is mounted by the tournament layout, so it also runs
+when a visitor enters a tournament subroute directly. It plays once per
+session, is skippable, respects reduced motion, and preserves the SVG fallback.
+The ring now emerges as a fluid composition rather than a segmented mechanical
+assembly; Three.js remains optional and lazy-loaded.
 
-1. **Power on (0–0.5 s)** — technical grid, a thin orange light sweeps across,
-   the centre point ignites.
-2. **The arena awakens (0.5–1.2 s)** — 28 ring segments complete the circle,
-   the ring rotates in 3D, particles appear.
-3. **Market ignition (1.2–1.9 s)** — candlesticks and a market line converge
-   on the ring.
-4. **Brand reveal (1.9–2.5 s)** — typography + "POWERED BY QUANT RELIC".
-5. **Enter the arena (2.5–2.8 s)** — the ring expands past the frame and
-   reveals the already-loaded hero.
-
-Technical guarantees: one `requestAnimationFrame` loop with no React state
-writes; Three.js is dynamically imported (it never blocks first paint) and
-geometries/materials/textures are disposed on unmount; rendering pauses when
-the canvas is off-screen or the tab is hidden; the sequence plays **once per
-browser session** (`sessionStorage`), is **skippable** (button, Esc, click),
-is **skipped entirely under `prefers-reduced-motion`**, falls back to the
-handcrafted SVG arena when WebGL is unavailable, on data-saver and on small
-screens, and never autoplays sound.
-
-The same scene runs in `ambient` mode as the persistent hero ring.
+The shared arena scene pauses when offscreen or when the tab is hidden. The
+corporate site has its own unrelated, CSS/SVG-only `CorporateAwakening` layer.
 
 ### 6.5 Landing-page compositions (Phase 1)
 
@@ -567,7 +549,7 @@ qra-landing/
     ├── .env.example
     ├── next.config.js       # /api/* → FastAPI rewrite + prod security headers
     ├── app/                 # all public routes from §6.1 (+ /tournament/*, robots/sitemap)
-    ├── public/image.png     # brand mark (placeholder — replace with official)
+    ├── public/quantrelic-mark.svg # corporate monogram
     ├── components/          # Nav, Footer, home sections, forms, tournament/, arena/
     ├── lib/                 # API client w/ fallback seed, zod schemas, constants, tournament/
     └── __tests__/           # frontend tests (+ tournament suites)
@@ -578,7 +560,7 @@ qra-landing/
 | Endpoint | Method | Notes |
 |---|---|---|
 | `/api/v1/health`, `/api/v1/health/deep` | GET | Liveness + effective limits |
-| `/api/v1/products`, `/api/v1/products/{slug}` | GET | Public showcase |
+| `/api/v1/products`, `/api/v1/products/{slug}` | GET | Catalog closed until a public launch is approved |
 | `/api/v1/team`, `/api/v1/updates` | GET | Public content |
 | `/api/v1/careers`, `/api/v1/careers/{slug}` | GET | Open roles only |
 | `/api/v1/careers/{slug}/apply` | POST (multipart) | PDF resume ≤ `MAX_RESUME_SIZE_MB`, dedupe per email |

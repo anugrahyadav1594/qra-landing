@@ -31,8 +31,8 @@ export default function PrivacyPage() {
           <div>
             <h2 className="text-base font-semibold text-paper">Why and on what basis</h2>
             <p className="mt-2">
-              Waitlist entries are used solely to contact you about early access to QRA.
-              Feedback is used to improve the site and products. Applications are used
+              Email subscriptions are used solely to send company updates you requested.
+              Feedback is used to improve the site and our communications. Applications are used
               for recruitment. Every purpose requires a separate, explicit consent,
               recorded with the policy version you saw.
             </p>

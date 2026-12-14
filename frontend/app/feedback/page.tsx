@@ -6,7 +6,7 @@ import { SectionHeading } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "Feedback",
-  description: "Tell us what's broken, what's missing, and what you love about QRA.",
+  description: "Share feedback about the Quantrelic Analytics website and its initiatives.",
 };
 
 export default function FeedbackPage() {

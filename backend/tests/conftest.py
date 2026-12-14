@@ -49,9 +49,10 @@ def client(app_factory):
 
 @pytest.fixture
 def product_id(client):
-    """Id of the first seeded product (QRA)."""
-    data = client.get("/api/v1/products").json()
-    return data["products"][0]["id"]
+    """Internal company-updates target used by the existing opt-in endpoint."""
+    from app.models import Product
+    with client.app_state.session_factory() as session:
+        return session.query(Product).filter_by(slug="company-updates").one().id
 
 
 @pytest.fixture

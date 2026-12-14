@@ -8,7 +8,7 @@ import { FALLBACK_POSTINGS } from "@/lib/seed";
 
 export const metadata: Metadata = {
   title: "Careers",
-  description: "Open roles at Quantrelic Analytics — build QRA, the Quantrelic Research Agent.",
+  description: "Explore open roles and build thoughtful technology with Quantrelic Analytics.",
 };
 
 export const dynamic = "force-dynamic";
@@ -34,8 +34,8 @@ export default async function CareersPage() {
       <Reveal>
         <SectionHeading
           eyebrow="Careers"
-          title="Build the research infrastructure"
-          description="Remote-first, India-based. Every role ships to production in week one and touches QRA's data, product and security surfaces."
+          title="Build thoughtful technology"
+          description="Join the team shaping careful engineering and considered digital experiences at Quantrelic Analytics."
         />
       </Reveal>
       <div className="mx-auto max-w-3xl space-y-4">

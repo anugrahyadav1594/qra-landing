@@ -11,45 +11,45 @@ from ..models import Product, TeamMember, Update
 
 router = APIRouter(prefix="/api/v1", tags=["public"])
 
-PUBLIC_PRODUCT_STATUSES = ("live", "waitlist_only")
-
-
-def _product_dict(p: Product) -> dict:
-    return {
-        "id": p.id,
-        "slug": p.slug,
-        "name": p.name,
-        "tagline": p.tagline,
-        "description_md": p.description_md,
-        "domain": p.domain,
-        "status": p.status,
-        "accepts_waitlist": p.accepts_waitlist,
-    }
+# No public product is approved for release in this phase. This explicit
+# gate also prevents a stale or manually seeded database row from leaking
+# pre-launch copy through the public API.
+PUBLIC_PRODUCTS_ENABLED = False
 
 
 @router.get("/products", dependencies=[Depends(require_public_read_limit)])
 def list_products(request: Request, session: Session = Depends(get_session)):
+    if not PUBLIC_PRODUCTS_ENABLED:
+        return {"products": []}
     products = session.execute(
         select(Product)
-        .where(Product.status.in_(PUBLIC_PRODUCT_STATUSES))
+        .where(Product.status == "live")
         .order_by(Product.display_order, Product.created_at)
     ).scalars().all()
-    return {"products": [_product_dict(p) for p in products]}
+    return {"products": [{
+        "id": p.id, "slug": p.slug, "name": p.name, "tagline": p.tagline,
+        "description_md": p.description_md, "domain": p.domain,
+        "status": p.status, "accepts_waitlist": p.accepts_waitlist,
+    } for p in products]}
 
 
 @router.get("/products/{slug}", dependencies=[Depends(require_public_read_limit)])
 def get_product(slug: str, request: Request, session: Session = Depends(get_session)):
+    if not PUBLIC_PRODUCTS_ENABLED:
+        raise HTTPException(status_code=404, detail={"error": {
+            "code": "not_found", "message": "Product not found.",
+            "request_id": getattr(request.state, "request_id", "")}})
     product = session.execute(
-        select(Product).where(
-            Product.slug == slug,
-            Product.status.in_(PUBLIC_PRODUCT_STATUSES),
-        )
+        select(Product).where(Product.slug == slug, Product.status == "live")
     ).scalar_one_or_none()
     if product is None:
         raise HTTPException(status_code=404, detail={"error": {
             "code": "not_found", "message": "Product not found.",
             "request_id": getattr(request.state, "request_id", "")}})
-    return _product_dict(product)
+    return {"id": product.id, "slug": product.slug, "name": product.name,
+            "tagline": product.tagline, "description_md": product.description_md,
+            "domain": product.domain, "status": product.status,
+            "accepts_waitlist": product.accepts_waitlist}
 
 
 @router.get("/team", dependencies=[Depends(require_public_read_limit)])

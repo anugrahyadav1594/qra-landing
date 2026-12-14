@@ -1,4 +1,4 @@
-# QRA — developer convenience targets (run from the repo root).
+# Quantrelic Analytics — developer convenience targets (run from the repo root).
 # All raw commands are also listed in README.md.
 
 .PHONY: setup setup-backend setup-frontend backend frontend dev \

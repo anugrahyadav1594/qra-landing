@@ -1,7 +1,6 @@
-/** Waitlist join form (§9). Posts to /api/v1/waitlist (proxied to the
- * FastAPI backend) for the single real product — QRA (slug "qra").
- * Handles: strict client validation, honeypot field, submit timing,
- * optional Turnstile, 429 retry guidance, dedupe.
+/** Company updates form. Uses the existing waitlist API integration with
+ * strict validation, honeypot screening, optional Turnstile, rate-limit
+ * guidance, and duplicate handling.
  *
  * Honeypot note: the backend's spam screen keys on HONEYPOT_FIELD_NAME,
  * which is a trap field, not part of the strict JSON contract. A clean
@@ -119,8 +118,8 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
         </p>
         <p className="mt-1 text-paper-dim/80">
           {state.alreadyPresent
-            ? "We already have this email for QRA — no action needed."
-            : "We'll email you when early access opens. Waitlist updates only — no spam."}
+            ? "We already have this email — no action needed."
+            : "We’ll send occasional company updates. No spam."}
         </p>
       </div>
     );
@@ -182,7 +181,7 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
             aria-describedby={fieldErrors.consentWaitlistContact ? "waitlist-consent-error" : undefined}
           />
           <span>
-            I agree to be contacted about waitlist updates and early access for QRA.{" "}
+            I agree to receive occasional company updates from Quantrelic Analytics.{" "}
             <span className="text-paper-dim/40">(required)</span>
           </span>
         </label>
@@ -195,7 +194,7 @@ export function WaitlistForm({ compact = false }: { compact?: boolean }) {
             onChange={(e) => setMarketing(e.target.checked)}
             className="mt-0.5 h-4 w-4 rounded border-white/20 bg-white/5 accent-signal-500"
           />
-          <span>Optional: send me occasional product news (marketing consent, separate).</span>
+          <span>Optional: send me occasional company announcements (marketing consent, separate).</span>
         </label>
       </div>
 

@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import { apiGet } from "@/lib/api";
 import { ArenaHero } from "@/components/tournament/ArenaHero";
-import { ArenaLoader } from "@/components/tournament/ArenaLoader";
 import { CollegeWall } from "@/components/tournament/CollegeWall";
 import { EventDetails } from "@/components/tournament/EventDetails";
 import { PrizePool } from "@/components/tournament/PrizePool";
@@ -55,9 +54,6 @@ export default async function TournamentPage() {
 
   return (
     <>
-      {/* Cinematic intro — once per session, skippable, reduced-motion aware. */}
-      <ArenaLoader />
-
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{

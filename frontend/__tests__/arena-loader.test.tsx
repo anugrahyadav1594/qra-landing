@@ -61,6 +61,6 @@ describe("ArenaLoader", () => {
   it("announces the brand and the powered-by line", async () => {
     render(<ArenaLoader />);
     await waitFor(() => expect(screen.getByText(/Mumbai Trading/)).toBeInTheDocument());
-    expect(screen.getByText(/POWERED BY QUANT RELIC/)).toBeInTheDocument();
+    expect(screen.getByText(/POWERED BY QUANTRELIC/)).toBeInTheDocument();
   });
 });

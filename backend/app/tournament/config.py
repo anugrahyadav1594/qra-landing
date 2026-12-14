@@ -32,7 +32,7 @@ from .models import Tournament, TournamentConfig
 EVENT_SLUG = "mtt"
 EVENT_NAME = "Quantrelic's Mumbai Trading Tournament"
 EVENT_SHORT_NAME = "MTT"
-ORGANIZER = "Quant Relic Analytics Private Limited"
+ORGANIZER = "Quantrelic Analytics Private Limited"
 
 PARTICIPATION_TYPE = "Individual"
 QUALIFYING_FORMAT = "College-level qualifying rounds"

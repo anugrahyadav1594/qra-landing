@@ -388,7 +388,7 @@ export function TournamentNavbar() {
                 <span className="block truncate">Tournament</span>
               </Link>
               <span className="mtt-coord block truncate !text-[8px] !tracking-[0.3em]">
-                By Quant Relic
+                By Quantrelic
               </span>
             </div>
             <span className="mtt-nav-divider hidden xl:block" aria-hidden="true" />
@@ -432,7 +432,7 @@ export function TournamentNavbar() {
               className="mtt-coord hidden items-center gap-2 2xl:flex"
             >
               <Logo className="h-4 w-auto object-contain opacity-60" />
-              Powered by Quant Relic
+              Powered by Quantrelic
             </span>
 
             <div data-nav-anim="cta" className="mtt-cta-wrap">
@@ -528,7 +528,7 @@ export function TournamentNavbar() {
                 <AccountMenu />
               </div>
               <Link href="/" className="mtt-coord hover:text-bone">
-                ← Quant Relic home
+                ← Quantrelic home
               </Link>
             </div>
           </div>
@@ -564,7 +564,7 @@ export function TournamentFooterStrip() {
               <div className="mt-3 flex items-center gap-3">
                 <Logo className="h-6 w-auto object-contain opacity-70" />
                 <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-muted">
-                  Powered by Quant Relic Analytics Private Limited
+                  Powered by Quantrelic Analytics Private Limited
                 </p>
               </div>
             </div>

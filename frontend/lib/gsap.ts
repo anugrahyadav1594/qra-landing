@@ -20,6 +20,14 @@ export async function loadGsap() {
     import("gsap"),
     import("gsap/ScrollTrigger"),
   ]);
+  // ScrollTrigger's Observer plugin expects a real MediaQueryList. If a
+  // restricted browser/test environment lacks it, keep the static UI intact.
+  try {
+    const media = window.matchMedia?.("(hover: none), (pointer: coarse)");
+    if (!media || typeof media.matches !== "boolean") return null;
+  } catch {
+    return null;
+  }
   if (!registered) {
     gsap.registerPlugin(ScrollTrigger);
     registered = true;

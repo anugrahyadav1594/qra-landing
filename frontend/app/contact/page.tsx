@@ -16,7 +16,7 @@ export default function ContactPage() {
         <SectionHeading
           eyebrow="Contact"
           title="Talk to us"
-          description="Product questions, partnerships, careers, or just saying hi — we reply to everything."
+          description="Business enquiries, partnerships, institutional collaborations, careers, or a general note to our team."
         />
       </Reveal>
       <div className="mx-auto grid max-w-4xl gap-10 lg:grid-cols-5">
