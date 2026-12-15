@@ -68,12 +68,11 @@ export default async function RegisterPage() {
         </ToastProvider>
 
         <p className="mt-8 text-xs leading-relaxed text-ash/80">
-          Your data is used to run the tournament and nothing else. Marketing consent is optional
-          and can be withdrawn at any time — see the{" "}
+          Before submitting, review the current{" "}
           <Link href="/privacy" className="arena-focus rounded text-flare-300 underline underline-offset-4">
-            privacy policy
+            privacy information
           </Link>
-          .
+          . Tournament email updates are optional; the company&apos;s complete policy is still being finalized.
         </p>
       </div>
     </div>

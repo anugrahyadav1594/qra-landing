@@ -23,7 +23,9 @@ export default function AboutPage() {
         <Reveal><p className="corp-eyebrow">Our vision</p></Reveal>
         <Reveal><p className="max-w-3xl text-xl leading-relaxed text-paper-dim/80 sm:text-2xl">We believe technology can make financial ideas more tangible. Our work is guided by curiosity, responsible design, and an ambition to build experiences that help people engage with markets thoughtfully.</p></Reveal>
       </div>
-      <div className="mt-20 grid gap-4 md:grid-cols-3">{PRINCIPLES.map((item) => <Reveal key={item.index}><article className="h-full border-t border-aqua-300/30 bg-white/[.025] p-6 sm:p-7"><p className="corp-eyebrow text-aqua-300/70">{item.index}</p><h2 className="mt-6 font-display text-xl font-medium text-paper">{item.title}</h2><p className="mt-3 text-sm leading-relaxed text-paper-dim/65">{item.body}</p></article></Reveal>)}</div>
+      <div className="corp-principles mt-20 border-t border-white/10">
+        {PRINCIPLES.map((item) => <Reveal key={item.index}><article className="corp-principle-row"><span className="corp-index">{item.index}</span><h2 className="font-display text-xl tracking-[-.03em] text-paper sm:text-2xl">{item.title}</h2><p className="max-w-lg text-sm leading-6 text-paper-dim/62">{item.body}</p></article></Reveal>)}
+      </div>
       <div className="mt-20 flex flex-wrap gap-3"><Link href="/tournament" className="corp-button corp-button-warm">Explore MTT <span aria-hidden="true">↗</span></Link><Link href="/contact" className="corp-button corp-button-quiet">Work with us <span aria-hidden="true">↗</span></Link></div>
     </section>
   </div>;

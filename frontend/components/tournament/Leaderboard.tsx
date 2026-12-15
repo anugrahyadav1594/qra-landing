@@ -86,8 +86,8 @@ export function Leaderboard() {
         </p>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[38rem] text-left">
+      <div className="mtt-leaderboard-scroll">
+        <table className="mtt-leaderboard-table w-full text-left">
           <thead>
             <tr className="border-b border-white/8 font-mono text-[10px] uppercase tracking-[0.2em] text-ash">
               <th scope="col" className="px-5 py-3 font-normal">Rank</th>
@@ -102,7 +102,7 @@ export function Leaderboard() {
               const podium = index < 3;
               return (
                 <tr key={entry.id ?? index} className={podium ? "bg-flare-500/[0.06]" : ""}>
-                  <td className="px-5 py-4">
+                  <td data-label="Rank" className="px-5 py-4">
                     <span
                       className={`font-display text-lg font-semibold ${
                         podium ? "text-flare-300" : "text-bone/80"
@@ -111,14 +111,14 @@ export function Leaderboard() {
                       {String(entry.rank ?? index + 1).padStart(2, "0")}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-sm text-bone">{entry.display_name}</td>
-                  <td className="px-5 py-4 text-sm text-ash">{entry.college_name ?? "—"}</td>
-                  <td className="px-5 py-4 text-right font-mono text-sm tabular-nums text-bone">
+                  <td data-label="Participant" className="px-5 py-4 text-sm text-bone">{entry.display_name}</td>
+                  <td data-label="College" className="px-5 py-4 text-sm text-ash">{entry.college_name ?? "—"}</td>
+                  <td data-label="Score" className="px-5 py-4 text-right font-mono text-sm tabular-nums text-bone">
                     {entry.score === null || entry.score === undefined
                       ? "—"
                       : entry.score.toLocaleString("en-IN")}
                   </td>
-                  <td className="px-5 py-4 text-right">
+                  <td data-label="Status" className="px-5 py-4 text-right">
                     <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-ash">
                       {entry.qualification_status ?? "—"}
                     </span>

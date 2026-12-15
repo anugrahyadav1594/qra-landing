@@ -1,5 +1,14 @@
 # MTT artwork assets
 
+## Campaign artwork
+
+`mtt-campaign-art.webp` is the optimized 1264 × 848 campaign illustration
+used in the corporate flagship section and standalone tournament hero. At
+about 30 KB it is served directly as a responsive cover image with intentional
+negative space; intrinsic dimensions are specified in the markup. The MTT
+Open Graph card contains its own inline JPEG rendition for static generation.
+
+
 ## The prize-section artwork
 
 Drop the generated artwork here, **with this exact filename**:

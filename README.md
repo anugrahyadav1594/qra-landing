@@ -172,8 +172,8 @@ pytest tests/test_rate_limits.py   # just the rate-limit suite
 ```
 
 ### Frontend — Vitest suite (zod schemas, form behaviour, 429 handling,
-XSS-safe Markdown renderer, tournament prize maths, college picker, arena
-intro under reduced motion)
+XSS-safe Markdown renderer, tournament configuration, responsive leaderboard,
+registration form and the corporate / tournament opening compositions)
 
 ```bash
 cd ~/qra-landing/frontend
@@ -264,73 +264,56 @@ scoring, shortlisting quotas and participant counts stay `null` until an
 administrator fills them in; the UI renders an explicit "To be announced"
 state, and the countdown does not appear at all until a real event date is set.
 
-### 6.3 Design system
+### 6.3 Visual system and route boundaries
 
-- **Palette:** `#090A0D` / `#111216` / `#191A20` backgrounds, `#F47C35` primary
-  orange and `#FFAA70` secondary orange, `#F4F0E9` / `#96979E` text, hairline
-  borders at `rgba(255,255,255,0.10)`.
-- **Type:** Space Grotesk (display), Inter (interface), JetBrains Mono
-  (registration IDs, data readouts) — all self-hosted via `@fontsource`.
-- **Motifs:** the handcrafted **MTT arena ring** (SVG, `ArenaStatic.tsx`),
-  notched panels, halftone + grain textures, technical grids, market-inspired
-  ornament, asymmetric editorial layouts, sharp corners.
+- **Quantrelic Analytics:** deep navy and blue with cyan accents; Space Grotesk
+  display type, Inter interface copy and JetBrains Mono for restrained metadata.
+  The corporate navigation contains Home, About, Mumbai Trading Tournament and
+  Contact; company and legal links remain in the footer.
+- **Mumbai Trading Tournament:** independent graphite / near-black surfaces,
+  orange and amber accents, championship display typography and its own fixed
+  navigation and footer. It is presented by Quantrelic Analytics, not merged
+  into the corporate identity.
+- **Original campaign artwork:** `public/images/mtt-campaign-art.webp` (1264 ×
+  848, optimized WebP, approximately 30 KB). It is used in the corporate MTT
+  feature and standalone MTT hero, served directly with intrinsic dimensions
+  and lazy loading below the first viewport. Section-specific SVG motifs remain
+  lightweight, with no required WebGL path.
+- **Motion:** no loader, intro or forced opening animation. Scroll reveals and
+  interaction feedback are progressive enhancements; reduced-motion preferences
+  are respected and content remains visible if JavaScript is unavailable.
+- **Route shells:** `app/tournament/layout.tsx` and `app/admin/layout.tsx` own
+  MTT navigation and footer. The root corporate shell skips those routes while
+  retaining shared authentication context.
 
-### 6.4 MTT arrival animation
+### 6.4 MTT content and operating behavior
 
-`components/tournament/ArenaLoader.tsx` + `arena/arenaScene.ts` (Three.js).
-The orange MTT arrival is mounted by the tournament layout, so it also runs
-when a visitor enters a tournament subroute directly. It plays once per
-session, is skippable, respects reduced motion, and preserves the SVG fallback.
-The ring now emerges as a fluid composition rather than a segmented mechanical
-assembly; Three.js remains optional and lazy-loaded.
+Tournament facts come from the `/api/v1/tournament` configuration with the
+shared frontend fallback used only when the API is unavailable. Dates, venue,
+prizes, colleges, sponsors and standings are not invented; unpublished details
+stay marked as unavailable or are omitted. The registration wizard, API
+validation, passwordless authentication, participant dashboard and protected
+admin operations remain connected to their existing services.
 
-The shared arena scene pauses when offscreen or when the tab is hidden. The
-corporate site has its own unrelated, CSS/SVG-only `CorporateAwakening` layer.
+The MTT home includes the hero, competition format, prize disclosure, verified
+college and sponsor states, configured details, announcements and FAQ. Dedicated
+routes cover registration, leaderboard, FAQ, rules, confirmation, participant
+account and administration. The leaderboard uses the same live data on narrow
+and wide layouts; it does not introduce sample standings.
 
-### 6.5 Landing-page compositions (Phase 1)
-
-The six content sections below the hero were art-directed as one system with
-six different compositions. Shared primitives live in
-`components/tournament/primitives.tsx` (section intro with index badge,
-status tags, indexed surfaces, premium empty states) and the original vector
-motifs in `components/tournament/motifs.tsx`; the CSS layer is the
-`mtt-*` block in `app/globals.css`.
-
-| # | Section | Composition |
-|---|---|---|
-| 01 | How the tournament works | **Two-stage progression** — a glanceable path strip (college participation → Round 1 → shortlisting → Round 2 → college qualifiers → Grand Finale → MTT Champion), then Stage 01 as a continuous rail carrying both rounds with an explicit dashed shortlisting gate between them, a stage transition, and Stage 02 as the largest surface on the page. Round 1 reads cool and analytical, Round 2 warm and performance-driven; the finale carries the orange lighting, the champion emblem and the title block. Single column throughout, so mobile and desktop share the same reading order. |
-| 02 | Prize pool | **Withheld Championship Arena** — one oversized TBA on the technical prize plate with the supporting line, three disclosure states, a three-place podium whose value slots all read "prize TBA", an "every figure is under seal" panel and a disclosure strip. No amount, split, merit count or reconciliation is rendered. |
-| 03 | Participating colleges | **Campus Network** — a lattice of connected nodes around the arena. The empty state is the designed network with open slots; onboarded colleges take over the same lattice and are marked with node indices. |
-| 04 | Sponsors & partners | **Partner Exhibition Wall** — hanging wires, spotlit frames and plinths, with fixed logo frame heights per tier, grayscale-until-hover marks and empty frames when no partnership is confirmed. |
-| 05 | Event details | **Tournament Briefing Board** — a status panel (registration state, participation, qualifiers, location, pool) beside an indexed eight-row information sheet; the countdown only exists once a real date is configured, otherwise a designed "date not set" state is shown. |
-| 06 | FAQ | **Editorial layout** — sticky left column (index, heading, arena schematic) beside a grouped accordion (Registration, Participation, Colleges, Competition, Prizes, Event information) with plus/minus indicators and CSS grid-template-rows transitions. `layout="stacked"` keeps a single column on `/tournament/faq`. |
-
-Detailing rules: index numbers and section identifiers, registration marks
-and corner brackets, measurement rules and tick strips, tiny uppercase
-labels, coordinate-style annotations and per-section microcopy. Orange is
-reserved for the TBA mark, live status, active states and the podium —
-everything else is graphite, hairline and type.
-
-**Accessibility note:** the muted annotation colour is `#82838A` rather than
-the brief's `#66676E`, which measured 3.6:1 on `#090A0C` and failed WCAG AA
-for 9px labels. All entrance transitions are CSS-only, gated on
-`prefers-reduced-motion`.
-
-#### 6.5.1 Premium interaction pass (Phase 2)
+### 6.5.1 Premium interaction pass (Phase 2)
 
 Two parts were taken to championship interaction quality:
 
 **MTT Command Bar** (`components/tournament/TournamentNavbar.tsx`) — a fixed
 bar over an 80px reserved spacer (so the 66px compact state cannot shift the
-page), graphite surface with restrained blur and an orange edge when
-scrolled, an MTT emblem and wordmark, eight links on one line, a shared
-orange indicator that moves between links (IntersectionObserver, never a
-scroll handler), a primary Register capsule with a single light sweep and a
-secondary Sign in. The link row is measured on mount and on resize: it drops
-to *compact*, then *tight* spacing, and only falls back to the full-screen
-overlay menu when it genuinely cannot fit. Below `lg` the overlay is the
-intended pattern — indexed vertical links, Escape to close, scroll lock,
-`aria-expanded` / `aria-controls`, focus moved into the panel.
+page), graphite surface with restrained blur, an MTT emblem and wordmark,
+eight links on one line, and a shared active indicator driven by
+IntersectionObserver. The link row is measured on mount and resize: it drops
+to compact, then tight spacing, and falls back to an overlay menu when needed.
+Below `lg` the overlay is the intended pattern — indexed links, Escape to
+close, `aria-expanded` / `aria-controls`, focus moved into the panel, and no
+page scroll lock. There is no forced navbar entrance animation.
 
 **Championship Prize Arena** (`components/tournament/PrizePool.tsx`) — four
 layers: technical environment (fallback atmosphere, radial measurement rings,
@@ -391,8 +374,9 @@ the server-rendered HTML — if GSAP never loads, nothing is hidden.
 - **College:** a searchable, keyboard-accessible picker driven by
   `GET /api/v1/tournament/colleges`. Free-text college names are impossible —
   the backend rejects any id that is not an active, onboarded college.
-- **Review:** mandatory consent for event participation and the privacy policy;
-  marketing consent is optional and stored separately.
+- **Review:** mandatory event-participation consent and acknowledgement of the
+  current privacy information (the complete policy is clearly marked as being
+  finalized); marketing consent is optional and stored separately.
 - **Submit:** spam screen → strict validation → Turnstile (when configured) →
   per-IP/per-email rate limits → idempotency replay → transactional insert.
   The success state is only shown after the backend commits.
@@ -493,7 +477,7 @@ cp frontend/.env.example frontend/.env.local
 make setup && make dev                     # backend :8000, frontend :3008
 ```
 
-1. Open `/tournament` — the intro plays once.
+1. Open `/tournament` — the campaign hero is available immediately, with no loader or opening sequence.
 2. Sign in at `/admin/tournament` with the admin email (the code is returned in
    the response while `MTT_EXPOSE_OTP_IN_RESPONSE=true`, otherwise it is logged
    by the backend).
@@ -584,9 +568,9 @@ all rate limits return `429` + `Retry-After` + `X-RateLimit-*` headers.
 - **Object storage & scanning (Phase 5):** CVs are stored locally under
   `backend/uploads/` (git-ignored); production targets Cloudflare R2 + ClamAV.
 - **Redis sharing:** optional via `REDIS_URL`; local default is per-process memory.
-- **Legal texts:** `/privacy` and `/terms` are placeholder copy pending counsel
-  review (§16.1), and `company.com` / `security@company.com` references are
-  placeholders (§24, open question O1).
+- **Legal texts:** the privacy policy and terms pages clearly say the full
+  texts are still being finalized; no placeholder email addresses or jurisdiction
+  claims are published. Treat them as incomplete until counsel review is complete.
 
 ## 10. Troubleshooting (WSL)
 

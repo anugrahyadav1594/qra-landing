@@ -34,9 +34,8 @@ const INDICATOR_BASE = 100;
  * The persistent identity of the tournament: a fixed bar with a reserved
  * spacer (so the compact scrolled state never shifts the page), a measured
  * link row that degrades to the overlay menu before it can wrap, a shared
- * active-section indicator driven by IntersectionObserver, and a single
- * GSAP entrance timeline. No scroll-linked React state — the scrolled state
- * toggles one data attribute.
+ * active-section indicator driven by IntersectionObserver. No scroll-linked
+ * React state — the scrolled state toggles one data attribute.
  */
 export function TournamentNavbar() {
   const pathname = usePathname();
@@ -46,7 +45,6 @@ export function TournamentNavbar() {
   const [density, setDensity] = useState<"comfortable" | "compact" | "tight">("comfortable");
   const [useMenu, setUseMenu] = useState(false);
 
-  const headerRef = useRef<HTMLElement | null>(null);
   const barRef = useRef<HTMLDivElement | null>(null);
   const navRef = useRef<HTMLDivElement | null>(null);
   const indicatorRef = useRef<HTMLSpanElement | null>(null);
@@ -185,69 +183,6 @@ export function TournamentNavbar() {
     return () => observer.disconnect();
   }, []);
 
-  /* ── Entrance + indicator motion (GSAP) ────────────────────────────── */
-  useIsomorphicLayoutEffect(() => {
-    let ctx: { revert: () => void } | undefined;
-    let cancelled = false;
-
-    loadGsap().then((mod) => {
-      if (!mod || cancelled || !headerRef.current) return;
-      const { gsap } = mod;
-      ctx = gsap.context(() => {
-        if (prefersReducedMotion()) {
-          gsap.set("[data-nav-anim]", { opacity: 1, y: 0, scale: 1 });
-          readyRef.current = true;
-          return;
-        }
-        const timeline = gsap.timeline({ defaults: { ease: "power3.out" } });
-        timeline
-          .fromTo("[data-nav-anim='bar']", { opacity: 0 }, { opacity: 1, duration: 0.5 })
-          .fromTo(
-            "[data-nav-anim='emblem']",
-            { opacity: 0, scale: 0.92 },
-            { opacity: 1, scale: 1, duration: 0.55 },
-            0.05,
-          )
-          .fromTo(
-            "[data-nav-anim='wordmark']",
-            { opacity: 0, y: 8 },
-            { opacity: 1, y: 0, duration: 0.5 },
-            0.12,
-          )
-          .fromTo(
-            "[data-nav-anim='link']",
-            { opacity: 0, y: 10 },
-            { opacity: 1, y: 0, duration: 0.45, stagger: 0.045 },
-            0.2,
-          )
-          .fromTo(
-            "[data-nav-anim='powered']",
-            { opacity: 0 },
-            { opacity: 1, duration: 0.4 },
-            0.34,
-          )
-          .fromTo(
-            "[data-nav-anim='cta']",
-            { opacity: 0, y: 8, scale: 0.97 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.5 },
-            0.38,
-          )
-          .fromTo(
-            "[data-nav-anim='signin']",
-            { opacity: 0 },
-            { opacity: 1, duration: 0.4 },
-            0.46,
-          );
-        readyRef.current = true;
-      }, headerRef);
-    });
-
-    return () => {
-      cancelled = true;
-      ctx?.revert();
-    };
-  }, []);
-
   /* ── Shared indicator: transform-only, moved on active change ──────── */
   useIsomorphicLayoutEffect(() => {
     const nav = navRef.current;
@@ -284,13 +219,14 @@ export function TournamentNavbar() {
     };
 
     move(readyRef.current && !prefersReducedMotion());
+    readyRef.current = true;
     if (typeof ResizeObserver === "undefined") return;
     const observer = new ResizeObserver(() => move(false));
     observer.observe(nav);
     return () => observer.disconnect();
   }, [activeHref, density, useMenu]);
 
-  /* ── Mobile menu: escape, focus, scroll lock, animated panel ───────── */
+  /* ── Mobile menu: focus return, Escape key and panel transition ─────── */
   useEffect(() => {
     if (!open) return;
     // Move keyboard focus into the panel so Escape and Tab behave as expected.
@@ -302,12 +238,7 @@ export function TournamentNavbar() {
       }
     };
     document.addEventListener("keydown", onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previous;
-    };
+    return () => document.removeEventListener("keydown", onKey);
   }, [open]);
 
   useIsomorphicLayoutEffect(() => {
@@ -355,8 +286,6 @@ export function TournamentNavbar() {
       <div style={{ height: NAV_HEIGHT.base }} aria-hidden="true" />
 
       <header
-        ref={headerRef}
-        data-nav-anim="bar"
         className="fixed inset-x-0 top-0 z-50 mtt-nav"
         data-scrolled={scrolled ? "true" : "false"}
       >
@@ -373,7 +302,6 @@ export function TournamentNavbar() {
           <div data-nav-brand className="flex min-w-0 items-center gap-3">
             <Link
               href="/tournament"
-              data-nav-anim="emblem"
               className="mtt-emblem group arena-focus"
               aria-label="Mumbai Trading Tournament — home"
             >
@@ -382,13 +310,13 @@ export function TournamentNavbar() {
                 MTT
               </span>
             </Link>
-            <div data-nav-anim="wordmark" className="min-w-0">
+            <div className="min-w-0">
               <Link href="/tournament" className="mtt-wordmark arena-focus block">
                 <span className="block truncate">Mumbai Trading</span>
                 <span className="block truncate">Tournament</span>
               </Link>
               <span className="mtt-coord block truncate !text-[8px] !tracking-[0.3em]">
-                By Quantrelic
+                Presented by Quantrelic Analytics
               </span>
             </div>
             <span className="mtt-nav-divider hidden xl:block" aria-hidden="true" />
@@ -411,7 +339,6 @@ export function TournamentNavbar() {
                     href={link.href}
                     data-nav-link
                     data-href={link.href}
-                    data-nav-anim="link"
                     data-active={active ? "true" : "false"}
                     aria-current={active ? "page" : undefined}
                     onClick={(event) => handleNavigate(event, link.href)}
@@ -427,15 +354,13 @@ export function TournamentNavbar() {
 
           {/* ── Actions ─────────────────────────────────────────────── */}
           <div data-nav-actions className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <span
-              data-nav-anim="powered"
-              className="mtt-coord hidden items-center gap-2 2xl:flex"
+            <span className="mtt-coord hidden items-center gap-2 2xl:flex"
             >
               <Logo className="h-4 w-auto object-contain opacity-60" />
-              Powered by Quantrelic
+              A Quantrelic initiative
             </span>
 
-            <div data-nav-anim="cta" className="mtt-cta-wrap">
+            <div className="mtt-cta-wrap">
               <Link href="/tournament/register" className="mtt-cta arena-focus">
                 <span className="mtt-cta-sweep" aria-hidden="true" />
                 <span className="relative">Register now</span>
@@ -454,7 +379,7 @@ export function TournamentNavbar() {
               </Link>
             </div>
 
-            <div data-nav-anim="signin" className="mtt-signin hidden sm:block">
+            <div className="mtt-signin hidden sm:block">
               <AccountMenu />
             </div>
 
@@ -564,7 +489,7 @@ export function TournamentFooterStrip() {
               <div className="mt-3 flex items-center gap-3">
                 <Logo className="h-6 w-auto object-contain opacity-70" />
                 <p className="font-mono text-[9px] uppercase tracking-[0.28em] text-muted">
-                  Powered by Quantrelic Analytics Private Limited
+                  Presented by Quantrelic Analytics Private Limited
                 </p>
               </div>
             </div>
@@ -592,8 +517,7 @@ export function TournamentFooterStrip() {
               </Link>
             </nav>
             <p className="max-w-sm text-[11px] leading-relaxed text-muted lg:text-right">
-              An educational trading competition for college students in Mumbai. Trading involves
-              risk; nothing here is investment advice.
+                Competition information is published by Quantrelic Analytics as details are confirmed.
             </p>
           </div>
         </div>

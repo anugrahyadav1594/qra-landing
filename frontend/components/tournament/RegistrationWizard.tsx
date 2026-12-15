@@ -428,12 +428,12 @@ export function RegistrationWizard({
                 id="consent-privacy"
                 checked={consentPrivacy}
                 onChange={setConsentPrivacy}
-                label="I have read and agree to the privacy policy."
+                label="I acknowledge the current privacy information."
                 description={
                   <>
-                    Required — see the{" "}
+                    Required — the complete policy is being finalized. See the{" "}
                     <Link href="/privacy" className="arena-focus rounded text-flare-300 underline underline-offset-4">
-                      privacy policy
+                      current notice
                     </Link>
                     .
                   </>

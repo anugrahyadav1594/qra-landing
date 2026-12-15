@@ -1,43 +1,19 @@
 import type { Metadata } from "next";
-
-import { Reveal } from "@/components/Reveal";
-import { SectionHeading } from "@/components/ui";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Terms of service",
-  description: "Terms that govern the use of the Quantrelic Analytics website.",
+  description: "Terms for the Quantrelic Analytics website.",
 };
 
-const SECTIONS = [
-  ["Using this website", "This website shares information about Quantrelic Analytics and its initiatives. Participation in the Mumbai Trading Tournament is subject to its published rules and eligibility requirements."],
-  ["Your content", "Feedback, contact messages and applications are submitted voluntarily. You grant us a limited license to use them for the purpose they were submitted for (support, website improvement, recruitment)."],
-  ["Acceptable use", "Do not abuse the forms: no automated submissions, no scraping, no attempts to bypass rate limits or bot checks. We rate-limit and screen submissions and may block abusive traffic."],
-  ["Service changes", "We may update or discontinue website content and services. Tournament information is subject to the current rules and announcements published by its organisers."],
-  ["Liability", "To the maximum extent permitted by law, the website is provided without warranties, and our liability is limited to the fullest extent applicable law allows."],
-  ["Governing law", "These terms are governed by the laws of India. Disputes are subject to the jurisdiction of the courts of [City] — placeholder until the legal entity is finalized."],
-];
-
 export default function TermsPage() {
-  return (
-    <div className="mx-auto max-w-6xl px-6 py-20">
-      <Reveal>
-        <SectionHeading eyebrow="Legal" title="Terms of service" />
-        <div className="mx-auto max-w-3xl space-y-6 rounded-3xl border border-white/5 bg-ink-900/60 p-8 text-sm leading-relaxed text-paper-dim/85">
-          <div className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-amber-200">
-            <strong>Placeholder text.</strong> Final terms are pending legal counsel
-            review before launch (ARCHITECTURE.md §16.1).
-          </div>
-          {SECTIONS.map(([title, body]) => (
-            <div key={title}>
-              <h2 className="text-base font-semibold text-paper">{title}</h2>
-              <p className="mt-2">{body}</p>
-            </div>
-          ))}
-          <p className="text-paper-dim/50">
-            Last updated: {new Date().toISOString().slice(0, 10)}
-          </p>
-        </div>
-      </Reveal>
+  return <article className="corporate-page corporate-legal mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
+    <p className="corp-eyebrow">Legal / 02</p>
+    <h1 className="corp-display mt-5 max-w-3xl text-5xl leading-[.95] tracking-[-.065em] text-paper sm:text-7xl">Terms of<br /><span className="text-aqua-300">service.</span></h1>
+    <div className="mt-12 max-w-2xl border-l border-aqua-300/60 pl-6 sm:pl-8">
+      <p className="text-xl leading-relaxed text-paper-dim/85">The website terms are under review and are not yet ready for publication.</p>
+      <p className="mt-5 text-sm leading-7 text-paper-dim/60">Participation in the Mumbai Trading Tournament is governed by the rules published in the standalone tournament experience. This page will be updated when the company&apos;s website terms have been finalized.</p>
+      <div className="mt-8 flex flex-wrap gap-6"><Link href="/tournament/rules" className="corp-text-link">Tournament rules <span aria-hidden="true">↗</span></Link><Link href="/contact" className="corp-text-link">Contact Quantrelic <span aria-hidden="true">↗</span></Link></div>
     </div>
-  );
+  </article>;
 }

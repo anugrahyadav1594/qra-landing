@@ -5,50 +5,24 @@ import { COMPANY_NAME, FOOTER_COLUMNS, FOOTER_TAGLINE, SITE_NAME } from "@/lib/c
 
 export function Footer() {
   return (
-    <footer className="border-t border-white/5 bg-ink-900/40">
-      <div className="mx-auto max-w-6xl px-6 py-14">
-        <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
-          <div>
-            <div className="flex items-center gap-3">
-              <Logo className="h-7 w-auto object-contain" />
-              <p className="font-display text-sm font-semibold text-paper">{SITE_NAME}</p>
-            </div>
-            <p className="mt-4 max-w-xs text-sm leading-relaxed text-paper-dim/60">
-              {FOOTER_TAGLINE}
-            </p>
+    <footer className="corporate-footer">
+      <div className="mx-auto max-w-[1440px] px-5 py-12 sm:px-8 lg:px-12 lg:py-16">
+        <div className="corporate-footer-main">
+          <div className="max-w-sm">
+            <Link href="/" className="corp-brand" aria-label="Quantrelic Analytics home"><Logo className="h-8 w-8" /><span>Quantrelic <i>Analytics</i></span></Link>
+            <p className="mt-5 max-w-xs text-sm leading-6 text-slate-300/55">{FOOTER_TAGLINE}</p>
+            <Link href="/tournament" className="corp-footer-mtt mt-7">Mumbai Trading Tournament <span aria-hidden="true">↗</span></Link>
           </div>
-          {FOOTER_COLUMNS.map((column) => (
-            <FooterColumn key={column.title} title={column.title} links={column.links} />
-          ))}
+          {FOOTER_COLUMNS.map((column) => <div key={column.title}>
+            <p className="corp-eyebrow">{column.title}</p>
+            <ul className="mt-4 space-y-3">{column.links.map((link) => <li key={link.href}><Link href={link.href} className="corporate-footer-link">{link.label}</Link></li>)}</ul>
+          </div>)}
         </div>
-        <div className="mt-12 flex flex-col gap-3 border-t border-white/5 pt-6 text-xs text-paper-dim/40 sm:flex-row sm:items-center sm:justify-between">
+        <div className="corporate-footer-bottom">
           <p>© {new Date().getFullYear()} {COMPANY_NAME}. All rights reserved.</p>
-          <p>Quantrelic Analytics is the company. MTT is its flagship current initiative.</p>
+          <p>{SITE_NAME} · Parent company of the Mumbai Trading Tournament</p>
         </div>
       </div>
     </footer>
-  );
-}
-
-function FooterColumn({
-  title,
-  links,
-}: {
-  title: string;
-  links: readonly { href: string; label: string }[];
-}) {
-  return (
-    <div>
-      <p className="text-xs font-semibold uppercase tracking-wider text-paper-dim/50">{title}</p>
-      <ul className="mt-3 space-y-2">
-        {links.map((link) => (
-          <li key={link.href}>
-            <Link href={link.href} className="text-sm text-paper-dim/70 hover:text-paper">
-              {link.label}
-            </Link>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }

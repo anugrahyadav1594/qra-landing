@@ -4,15 +4,15 @@ export const COMPANY_NAME = "Quantrelic Analytics Private Limited";
 export const SITE_NAME = "Quantrelic Analytics";
 export const SITE_DESCRIPTION =
   "Quantrelic Analytics is an independent financial technology company building thoughtful digital experiences for markets, simulation, and decision-making. Organiser of the Mumbai Trading Tournament.";
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://quantrelic.in";
 
 /** Kept as an internal identifier for the existing waitlist API contract only. */
 export const WAITLIST_PRODUCT_SLUG = "company-updates";
 
 export const NAV_LINKS = [
-  { href: "/#mtt", label: "Mumbai Trading Tournament" },
+  { href: "/", label: "Home" },
   { href: "/about", label: "About" },
-  { href: "/careers", label: "Careers" },
+  { href: "/tournament", label: "Mumbai Trading Tournament" },
   { href: "/contact", label: "Contact" },
 ];
 

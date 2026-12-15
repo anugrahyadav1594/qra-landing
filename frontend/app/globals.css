@@ -21,12 +21,16 @@ body {
 
 /* ── Shared reveal and motion primitives ───────────────────────────── */
 .reveal {
+  opacity: 1;
+  transform: none;
+}
+.reveal.reveal-pending {
   opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.7s ease-out, transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translateY(16px);
+  transition: opacity 0.55s ease-out, transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
   will-change: opacity, transform;
 }
-.reveal.is-visible { opacity: 1; transform: translateY(0); }
+.reveal.is-visible { opacity: 1; transform: none; }
 
 @keyframes hero-rise {
   to { opacity: 1; transform: translateY(0); }
@@ -35,6 +39,9 @@ body {
 /* Lightweight SVG path draw used by the static MTT arena fallback. */
 .chart-line { stroke-dasharray: 5 9; animation: dash-flow 1.6s linear infinite; }
 @keyframes dash-flow { to { stroke-dashoffset: -14; } }
+
+html[data-motion-paused="true"] .ticker-track,
+html[data-motion-paused="true"] .chart-line { animation-play-state: paused !important; }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -175,10 +182,15 @@ body {
   }
 }
 
-/* Prize podium entrance, gated on .is-visible */
+/* Prize podium entrance is progressive enhancement; content stays visible without JS. */
 .podium-step {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.reveal-pending .podium-step {
   opacity: 0;
-  transform: translateY(26px);
+  transform: translateY(18px);
 }
 
 .is-visible .podium-step {
@@ -200,10 +212,15 @@ body {
   }
 }
 
-/* Timeline nodes */
+/* Timeline reveal is progressive enhancement; all details remain visible without JS. */
 .timeline-node {
+  opacity: 1;
+  transform: none;
+}
+
+.reveal.reveal-pending .timeline-node {
   opacity: 0;
-  transform: translateX(-14px);
+  transform: translateX(-12px);
 }
 
 .is-visible .timeline-node {

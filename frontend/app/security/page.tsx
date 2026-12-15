@@ -1,57 +1,19 @@
 import type { Metadata } from "next";
-
-import { Reveal } from "@/components/Reveal";
-import { SectionHeading } from "@/components/ui";
+import Link from "next/link";
 
 export const metadata: Metadata = {
   title: "Security",
-  description: "Quantrelic Analytics' security posture and disclosure policy.",
+  description: "Security contact information for Quantrelic Analytics.",
 };
 
-const PRACTICES = [
-  "No passwords at launch — authentication uses email/phone one-time codes and Google sign-in, handled by a hardened provider.",
-  "Rate limits and bot checks on every public form; spam screened with honeypots and timing checks.",
-  "UUIDv7 identifiers everywhere — never sequential, so records can't be enumerated.",
-  "IP addresses hashed at rest; uploads restricted to PDF and size-capped.",
-  "Security headers (CSP, HSTS, nosniff) in production; audit logs for sensitive actions.",
-  "Backups with periodic restore drills before launch.",
-];
-
 export default function SecurityPage() {
-  return (
-    <div className="mx-auto max-w-6xl px-6 py-20">
-      <Reveal>
-        <SectionHeading
-          eyebrow="Trust"
-          title="Security"
-          description="We treat security as an engineering property — controls are in the code, not in a slide deck."
-        />
-        <div className="mx-auto max-w-3xl space-y-8 rounded-3xl border border-white/5 bg-ink-900/60 p-8">
-          <ul className="space-y-3 text-sm leading-relaxed text-paper-dim/85">
-            {PRACTICES.map((item) => (
-              <li key={item} className="flex gap-3">
-                <span aria-hidden="true" className="mt-0.5 text-aqua-300">✓</span>
-                {item}
-              </li>
-            ))}
-          </ul>
-          <div>
-            <h2 className="text-base font-semibold text-paper">Responsible disclosure</h2>
-            <p className="mt-2 text-sm leading-relaxed text-paper-dim/85">
-              Found a vulnerability? Email{" "}
-              <span className="font-mono text-signal-300">security@company.com</span> (placeholder).
-              Please give us a reasonable window before public disclosure. We respond
-              within 5 working days, and we credit researchers in our changelog.
-            </p>
-            <p className="mt-2 text-sm leading-relaxed text-paper-dim/85">
-              Machine-readable policy:{" "}
-              <a href="/security.txt" className="underline decoration-signal-400/40 underline-offset-2 hover:text-signal-300">
-                security.txt
-              </a>
-            </p>
-          </div>
-        </div>
-      </Reveal>
+  return <article className="corporate-page corporate-legal mx-auto max-w-[1100px] px-5 py-20 sm:px-8 lg:py-28">
+    <p className="corp-eyebrow">Trust / 03</p>
+    <h1 className="corp-display mt-5 max-w-3xl text-5xl leading-[.95] tracking-[-.065em] text-paper sm:text-7xl">Security<br /><span className="text-aqua-300">information.</span></h1>
+    <div className="mt-12 max-w-2xl border-l border-aqua-300/60 pl-6 sm:pl-8">
+      <p className="text-xl leading-relaxed text-paper-dim/85">We are reviewing the public security information for this site and will publish confirmed details here.</p>
+      <p className="mt-5 text-sm leading-7 text-paper-dim/60">We have not published a direct security email address. To report a concern, use the contact form and select the closest available topic.</p>
+      <Link href="/contact" className="corp-text-link mt-8">Contact Quantrelic <span aria-hidden="true">↗</span></Link>
     </div>
-  );
+  </article>;
 }

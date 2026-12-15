@@ -21,7 +21,10 @@ export function Reveal({
     const el = ref.current;
     if (!el) return;
 
-    const show = () => el.classList.add("is-visible");
+    const show = () => {
+      el.classList.remove("reveal-pending");
+      el.classList.add("is-visible");
+    };
 
     if (
       typeof IntersectionObserver === "undefined" ||
@@ -31,6 +34,7 @@ export function Reveal({
       return;
     }
 
+    el.classList.add("reveal-pending");
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -43,7 +47,10 @@ export function Reveal({
       { threshold: 0.15, rootMargin: "0px 0px -40px 0px" },
     );
     observer.observe(el);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      el.classList.remove("reveal-pending");
+    };
   }, []);
 
   return (

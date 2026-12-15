@@ -1,12 +1,14 @@
 import { NextResponse } from "next/server";
 
+import { SITE_URL } from "@/lib/constants";
+
 export function GET() {
+  const expires = new Date(Date.now() + 365 * 24 * 60 * 60 * 1000).toISOString();
   const body = [
-    "Contact: mailto:security@company.com",
     "Preferred-Languages: en",
-    "Canonical: https://company.com/.well-known/security.txt",
-    "Policy: https://company.com/security",
-    "Expires: 2027-01-01T00:00:00.000Z",
+    `Canonical: ${SITE_URL}/.well-known/security.txt`,
+    `Policy: ${SITE_URL}/security`,
+    `Expires: ${expires}`,
     "",
   ].join("\n");
 
